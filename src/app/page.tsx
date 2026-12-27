@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { colleges, departments } from "@/lib/colleges";
 import Cover, {
   coverTypes,
   type CoverData,
@@ -77,15 +78,6 @@ const templates: { id: TemplateId; name: string; hint: string }[] = [
   { id: "bangla", name: "Bangla", hint: "সব label বাংলায়" },
 ];
 
-const departments = [
-  "Bangla", "English", "Mathematics", "Physics", "Chemistry", "Botany",
-  "Zoology", "Economics", "Political Science", "History",
-  "Islamic History and Culture", "Philosophy", "Sociology", "Psychology",
-  "Geography and Environment", "Accounting", "Management", "Finance and Banking",
-  "Marketing", "Islamic Studies", "Arabic", "Sanskrit", "Home Economics",
-  "Social Work", "Statistics", "Computer Science", "BBA", "CSE",
-];
-
 const programs = [
   "B.A (Honours)", "B.S.S (Honours)", "B.Sc (Honours)", "B.B.A (Honours)",
   "B.A (Pass)", "B.S.S (Pass)", "B.Sc (Pass)", "B.B.S (Pass)",
@@ -126,6 +118,33 @@ function Section({
     </section>
   );
 }
+
+const faqs = [
+  {
+    q: "NU assignment cover page কীভাবে বানাবো?",
+    a: "Template বেছে নাও, college, department, course আর নিজের তথ্য বসাও। পাশে live preview-তে cover-টা দেখা যাবে। তারপর PDF Download button চেপে print window-তে Destination-এ Save as PDF বেছে নিলেই A4 PDF তৈরি।",
+  },
+  {
+    q: "এটা কি সত্যিই free? Login লাগবে?",
+    a: "হ্যাঁ, সম্পূর্ণ free এবং login লাগে না। Honours, Degree (Pass) আর Masters — National University-এর সব ছাত্রই ব্যবহার করতে পারবে।",
+  },
+  {
+    q: "আমার তথ্য কি কোথাও পাঠানো হয়?",
+    a: "না। তোমার নাম, roll, registration — সব তথ্য শুধু তোমার নিজের browser-এ save থাকে, যাতে পরের বার আবার লিখতে না হয়। কোনো server-এ কিছু পাঠানো হয় না।",
+  },
+  {
+    q: "Group assignment-এর cover বানানো যাবে?",
+    a: "যাবে। Group assignment চালু করে সদস্যদের নাম আর roll যোগ করো। তুমিসহ সর্বোচ্চ ৮ জনের নাম cover-এ একসাথে আসবে।",
+  },
+  {
+    q: "আমার college তালিকায় নেই, কী করবো?",
+    a: "সমস্যা নেই। College-এর নামের ঘরে নিজে লিখে দিলেই হবে, তালিকাটা শুধু তাড়াতাড়ি বেছে নেওয়ার সুবিধার জন্য। College-এর logo থাকলে upload-ও করতে পারবে।",
+  },
+  {
+    q: "Bangla cover page বানানো যাবে?",
+    a: "যাবে। Template থেকে Bangla বেছে নিলে সব label বাংলায় আসবে — উপস্থাপনায়, যার নিকট উপস্থাপিত, রোল নং, শিক্ষাবর্ষসহ।",
+  },
+];
 
 export default function Home() {
   const [data, setData] = useState<CoverData>(sample);
@@ -234,6 +253,24 @@ export default function Home() {
     setMessage("আগের cover-টা খুলে দিলাম। দরকারমতো বদলে আবার PDF নাও।");
   };
 
+  const shareSite = async () => {
+    const shareData = {
+      title: "NUCover — NU Assignment Cover Page Maker",
+      text: "জাতীয় বিশ্ববিদ্যালয়ের assignment cover page ফ্রিতে বানাও, PDF download করো:",
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.url);
+        setMessage("Link copy হলো ✅ বন্ধুদের পাঠিয়ে দাও।");
+      }
+    } catch {
+      // share বাতিল করলে কিছু করার নেই
+    }
+  };
+
   const deleteFromHistory = (id: string) => {
     persistHistory(history.filter((item) => item.id !== id));
     setMessage("History থেকে cover-টা মুছে ফেললাম।");
@@ -304,6 +341,12 @@ export default function Home() {
               {message}
             </p>
           )}
+          <button
+            onClick={shareSite}
+            className="mt-4 rounded-xl border border-emerald-300 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-50"
+          >
+            🔗 বন্ধুদের share করো
+          </button>
         </div>
 
         <div className="no-print mb-5 grid grid-cols-2 gap-2 lg:hidden">
@@ -375,7 +418,15 @@ export default function Home() {
             <Section title="৩. College-এর তথ্য">
               <div className="sm:col-span-2">
                 <Field label="College-এর নাম">
-                  <input className={inputCls} value={data.college} onChange={set("college")} placeholder="যেমন: Padma Government College, Rajshahi" />
+                  <input className={inputCls} value={data.college} onChange={set("college")} placeholder="College-এর নাম লিখতে শুরু করো, তালিকা থেকে বেছে নাও" list="colleges" />
+                  <datalist id="colleges">
+                    {colleges.map((c) => (
+                      <option key={c} value={c} />
+                    ))}
+                  </datalist>
+                  <span className="mt-1.5 block text-xs text-slate-500">
+                    NU-এর {colleges.length}টা পরিচিত college তালিকায় আছে। তোমারটা না থাকলে নিজে লিখে দাও।
+                  </span>
                 </Field>
               </div>
               <Field label="Department / বিভাগ">
@@ -667,6 +718,46 @@ export default function Home() {
             </button>
           </div>
         </div>
+
+        <section className="no-print mx-auto mt-14 max-w-3xl">
+          <h2 className="text-center text-xl font-bold sm:text-2xl">
+            মাত্র ৩ ধাপে cover page তৈরি
+          </h2>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {[
+              ["১. Template বেছে নাও", "Classic NU, Modern, Border আর Bangla — পছন্দমতো একটা।"],
+              ["২. তথ্য বসাও", "College, course, নিজের আর শিক্ষকের তথ্য। একবার বসালে পরের বার auto-save থেকে আসবে।"],
+              ["৩. PDF download করো", "A4 size-এ print-ready PDF, সরাসরি print বা জমা দেওয়ার জন্য।"],
+            ].map(([title, text]) => (
+              <div
+                key={title}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
+                <h3 className="font-bold text-emerald-900">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{text}</p>
+              </div>
+            ))}
+          </div>
+
+          <h2 className="mt-12 text-center text-xl font-bold sm:text-2xl">
+            সাধারণ প্রশ্ন
+          </h2>
+          <div className="mt-5 space-y-3">
+            {faqs.map((faq) => (
+              <details
+                key={faq.q}
+                className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
+              >
+                <summary className="cursor-pointer list-none font-bold text-slate-800 marker:hidden">
+                  {faq.q}
+                </summary>
+                <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+                  {faq.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
 
       <footer className="no-print border-t border-slate-200 bg-white py-6">

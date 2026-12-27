@@ -1,1 +1,29 @@
-{"author":"MD Naimur Rahman","dependencies":{"next":"16.5.1","react":"19.3.1","react-dom":"19.3.1"},"description":"Free assignment cover page maker for National University (NU) students of Bangladesh.","devDependencies":{"@tailwindcss/postcss":"^4.3.5","@types/node":"^24","@types/react":"^19","@types/react-dom":"^19","eslint":"^9","eslint-config-next":"16.5.1","tailwindcss":"^4.3.5","typescript":"^5"},"name":"nucover","private":true,"scripts":{"build":"next build","dev":"next dev","lint":"eslint","start":"next start"},"version":"0.1.0"}
+{
+  "author": "MD Naimur Rahman",
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "description": "Free assignment cover page maker for National University (NU) students of Bangladesh.",
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5"
+  },
+  "name": "nucover",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "lint": "eslint",
+    "start": "next start",
+    "deploy": "next build && npx wrangler pages deploy out"
+  },
+  "version": "1.0.0"
+}

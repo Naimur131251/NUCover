@@ -1,0 +1,5 @@
+# Cloudflare Pages deploy-এর জন্য
+# Project-এর নাম "nucover" হলে link হবে https://nucover.pages.dev
+name = "nucover"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-27"
