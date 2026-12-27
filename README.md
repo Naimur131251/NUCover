@@ -13,7 +13,7 @@
 
   <p>
     <a href="https://nucover.pages.dev">
-      <img src="https://img.shields.io/badge/Live_Demo-Visit_Site-047857?style=for-the-badge" alt="Live Demo" />
+      <img src="public/brand/live-demo-badge.svg" alt="Live Demo" height="28" />
     </a>
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License: MIT" />
