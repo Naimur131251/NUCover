@@ -1,0 +1,15 @@
+NUCover — Phase 1
+
+কীভাবে চালাবে:
+1. এই zip extract করো
+2. Folder-এর ভেতরে terminal খুলে লেখো: npm install
+3. তারপর লেখো: npm run dev
+4. Browser-এ http://localhost:3000 খোলো
+
+Test করে দেখো:
+- ৪টা template (Classic NU, Modern, Border, Bangla) বদলে দেখো
+- নিজের Roll, Reg, Course Code, শিক্ষকের নাম বসাও
+- PDF Download চেপে print window-তে Destination: Save as PDF, Paper: A4 দিয়ে save করো
+- Phone-এ খুলে Form / Preview tab দুটো দেখো
+
+কিছু বদলাতে চাইলে (রঙ, template, field) আমাকে বলো, Phase 2-তে profile save আর আগের cover-এর history আসবে।
