@@ -767,7 +767,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 text-center text-sm text-slate-500">
           <p>
             <b className="text-slate-700">NUCover</b> — NU ছাত্রদের জন্য ফ্রি cover
-            page maker। Made by <b className="text-slate-700">Developer</b>
+            page maker। Made by <b className="text-slate-700">MD Naimur Rahman</b>
           </p>
           <p className="mt-1 text-xs">
             এটি National University-এর অফিসিয়াল website নয়। তোমার তথ্য কোথাও
