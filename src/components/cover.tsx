@@ -78,9 +78,9 @@ function formatDate(value: string, bangla: boolean) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2 text-[17px] leading-snug">
-      <span className="w-[118px] shrink-0 font-semibold">{label}</span>
+      <span className="w-29.5 shrink-0 font-semibold">{label}</span>
       <span className="shrink-0">:</span>
-      <span className="min-w-0 break-words">{value || "—"}</span>
+      <span className="min-w-0 wrap-break-word">{value || "—"}</span>
     </div>
   );
 }
@@ -92,13 +92,13 @@ function Seal({ logo, modern = false }: { logo: string | null; modern?: boolean 
       <img
         src={logo}
         alt="College logo"
-        className="h-[104px] w-[104px] rounded-full object-contain"
+        className="h-26 w-26 rounded-full object-contain"
       />
     );
   }
   return (
     <div
-      className={`flex h-[104px] w-[104px] flex-col items-center justify-center rounded-full border-[3px] ${
+      className={`flex h-26 w-26 flex-col items-center justify-center rounded-full border-[3px] ${
         modern ? "border-white/90 text-white" : "border-emerald-800 text-emerald-800"
       }`}
     >
@@ -162,7 +162,7 @@ export default function Cover({
           <div className="space-y-2">
             <ol className="space-y-1.5">
               {members.map((m, i) => (
-                <li key={i} className="break-words text-[17px] leading-snug">
+                <li key={i} className="wrap-break-word text-[17px] leading-snug">
                   <span className="font-semibold">{i + 1}.</span>{" "}
                   {m.name || "—"}
                   {m.roll && (
@@ -204,7 +204,7 @@ export default function Cover({
             k ? (
               <Row key={k} label={k} value={v} />
             ) : (
-              <p key={i} className="break-words pl-[128px] text-[17px] leading-snug">
+              <p key={i} className="wrap-break-word pl-32 text-[17px] leading-snug">
                 {v || "—"}
               </p>
             ),
@@ -216,7 +216,7 @@ export default function Cover({
 
   const course = (
     <div
-      className={`mx-auto w-full max-w-[560px] space-y-2 px-6 py-4 text-center ${
+      className={`mx-auto w-full max-w-140 space-y-2 px-6 py-4 text-center ${
         modern
           ? "rounded-2xl bg-emerald-50"
           : "border-y-2 border-slate-900"
@@ -235,14 +235,14 @@ export default function Cover({
 
   if (modern) {
     return (
-      <div className="cover-page relative h-[1123px] w-[794px] shrink-0 overflow-hidden bg-white font-serif text-slate-900 shadow-2xl">
-        <div className="flex items-center gap-6 bg-emerald-800 px-[64px] py-[44px] text-white">
+      <div className="cover-page relative h-280.75 w-198.5 shrink-0 overflow-hidden bg-white font-serif text-slate-900 shadow-2xl">
+        <div className="flex items-center gap-6 bg-emerald-800 px-16 py-11 text-white">
           <Seal logo={data.logo} modern />
           <div className="min-w-0">
             <p className="text-[17px] font-semibold uppercase tracking-[0.18em] text-emerald-200">
               {L.university}
             </p>
-            <h1 className="mt-1 break-words text-[34px] font-bold leading-tight">
+            <h1 className="mt-1 wrap-break-word text-[34px] font-bold leading-tight">
               {data.college || "College Name"}
             </h1>
             <p className="mt-1 text-[20px] text-emerald-100">
@@ -250,12 +250,12 @@ export default function Cover({
             </p>
           </div>
         </div>
-        <div className="flex h-[calc(1123px-192px)] flex-col px-[64px] py-[52px]">
+        <div className="flex h-232.75 flex-col px-16 py-13">
           <p className="text-[15px] font-bold uppercase tracking-[0.3em] text-emerald-700">
             {typeLabel}
           </p>
           {data.assignmentTitle && (
-            <h2 className="mt-3 break-words text-[32px] font-bold leading-snug">
+            <h2 className="mt-3 wrap-break-word text-[32px] font-bold leading-snug">
               {data.assignmentTitle}
             </h2>
           )}
@@ -271,35 +271,35 @@ export default function Cover({
   }
 
   return (
-    <div className="cover-page relative h-[1123px] w-[794px] shrink-0 overflow-hidden bg-white font-serif text-slate-900 shadow-2xl">
+    <div className="cover-page relative h-280.75 w-198.5 shrink-0 overflow-hidden bg-white font-serif text-slate-900 shadow-2xl">
       {template === "border" && (
         <>
-          <div className="pointer-events-none absolute inset-[28px] border-[3px] border-emerald-800" />
-          <div className="pointer-events-none absolute inset-[38px] border border-emerald-800" />
+          <div className="pointer-events-none absolute inset-7 border-[3px] border-emerald-800" />
+          <div className="pointer-events-none absolute inset-9.5 border border-emerald-800" />
         </>
       )}
       <div
         className={`flex h-full flex-col items-center text-center ${
-          template === "border" ? "px-[76px] py-[72px]" : "px-[64px] py-[56px]"
+          template === "border" ? "px-19 py-18" : "px-16 py-14"
         }`}
       >
         <Seal logo={data.logo} />
         <p className="mt-5 text-[19px] font-semibold uppercase tracking-[0.14em] text-emerald-800">
           {L.university}
         </p>
-        <h1 className="mt-2 break-words text-[36px] font-bold leading-tight">
+        <h1 className="mt-2 wrap-break-word text-[36px] font-bold leading-tight">
           {data.college || "College Name"}
         </h1>
         <p className="mt-2 text-[22px]">
           {bangla ? `${dept} বিভাগ` : `Department of ${dept}`}
         </p>
 
-        <div className="mt-[64px]">
+        <div className="mt-16">
           <h2 className="inline-block border-b-4 border-emerald-800 pb-2 text-[38px] font-bold uppercase tracking-wide">
             {typeLabel}
           </h2>
           {data.assignmentTitle && (
-            <p className="mx-auto mt-5 max-w-[580px] break-words text-[25px] font-semibold leading-snug">
+            <p className="mx-auto mt-5 max-w-145 wrap-break-word text-[25px] font-semibold leading-snug">
               {data.assignmentTitle}
             </p>
           )}

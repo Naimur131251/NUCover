@@ -304,9 +304,12 @@ export default function Home() {
       <header className="no-print sticky top-0 z-20 border-b border-emerald-900/10 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-lg font-bold text-white">
-              N
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo.svg"
+              alt="NUCover logo"
+              className="h-11 w-11"
+            />
             <div>
               <p className="text-lg font-bold leading-none">NUCover</p>
               <p className="mt-1 text-xs text-slate-500">
@@ -523,7 +526,7 @@ export default function Home() {
                         }
                       />
                       <input
-                        className={`${inputCls} max-w-[150px]`}
+                        className={`${inputCls} max-w-37.5`}
                         value={member.roll}
                         placeholder="Roll"
                         inputMode="numeric"
@@ -764,7 +767,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 text-center text-sm text-slate-500">
           <p>
             <b className="text-slate-700">NUCover</b> — NU ছাত্রদের জন্য ফ্রি cover
-            page maker। Made by <b className="text-slate-700">MD Naimur Rahman</b>
+            page maker। Made by <b className="text-slate-700">Developer</b>
           </p>
           <p className="mt-1 text-xs">
             এটি National University-এর অফিসিয়াল website নয়। তোমার তথ্য কোথাও
