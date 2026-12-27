@@ -27,6 +27,8 @@ const sample: CoverData = {
   teacherDepartment: "",
   submissionDate: today(),
   logo: null,
+  groupEnabled: false,
+  groupMembers: [{ name: "", roll: "" }],
 };
 
 const blank: CoverData = {
@@ -41,7 +43,32 @@ const blank: CoverData = {
   teacherDesignation: "",
   submissionDate: today(),
   logo: null,
+  groupEnabled: false,
+  groupMembers: [{ name: "", roll: "" }],
 };
+
+const CURRENT_KEY = "nucover:current:v1";
+const HISTORY_KEY = "nucover:history:v1";
+const MAX_HISTORY = 20;
+const MAX_MEMBERS = 7;
+
+interface HistoryItem {
+  id: string;
+  savedAt: string;
+  template: TemplateId;
+  data: CoverData;
+}
+
+function normalizeData(raw: Partial<CoverData> | null | undefined): CoverData {
+  return {
+    ...blank,
+    ...(raw ?? {}),
+    groupMembers:
+      raw?.groupMembers && raw.groupMembers.length > 0
+        ? raw.groupMembers
+        : [{ name: "", roll: "" }],
+  };
+}
 
 const templates: { id: TemplateId; name: string; hint: string }[] = [
   { id: "classic", name: "Classic NU", hint: "সাধারণ, সব জায়গায় চলবে" },
@@ -105,7 +132,112 @@ export default function Home() {
   const [template, setTemplate] = useState<TemplateId>("classic");
   const [tab, setTab] = useState<"form" | "preview">("form");
   const [scale, setScale] = useState(0.6);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [message, setMessage] = useState("");
   const previewRef = useRef<HTMLDivElement>(null);
+
+  // আগের save করা তথ্য আর history browser থেকে ফিরিয়ে আনা
+  // localStorage শুধু browser-এ থাকে, তাই mount-এর পরেই state-এ বসাতে হয়
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    try {
+      const current = localStorage.getItem(CURRENT_KEY);
+      if (current) {
+        const parsed = JSON.parse(current) as {
+          data?: Partial<CoverData>;
+          template?: TemplateId;
+        };
+        if (parsed.data) setData(normalizeData(parsed.data));
+        if (parsed.template) setTemplate(parsed.template);
+      }
+      const savedHistory = localStorage.getItem(HISTORY_KEY);
+      if (savedHistory) {
+        const parsed = JSON.parse(savedHistory) as HistoryItem[];
+        if (Array.isArray(parsed)) {
+          setHistory(
+            parsed.map((item) => ({ ...item, data: normalizeData(item.data) })),
+          );
+        }
+      }
+    } catch {
+      // save করা data নষ্ট হলে sample দিয়েই শুরু হবে
+    }
+    setLoaded(true);
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  // তথ্য বদলালেই auto-save (profile save)
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(CURRENT_KEY, JSON.stringify({ data, template }));
+    } catch {
+      // logo বড় হলে logo ছাড়া save করার চেষ্টা
+      try {
+        localStorage.setItem(
+          CURRENT_KEY,
+          JSON.stringify({ data: { ...data, logo: null }, template }),
+        );
+      } catch {
+        // browser storage বন্ধ থাকলে চুপচাপ বাদ
+      }
+    }
+  }, [data, template, loaded]);
+
+  const persistHistory = (items: HistoryItem[]) => {
+    setHistory(items);
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+    } catch {
+      const withoutLogos = items.map((item) => ({
+        ...item,
+        data: { ...item.data, logo: null },
+      }));
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(withoutLogos));
+        setHistory(withoutLogos);
+      } catch {
+        setMessage("Browser-এর জায়গা শেষ, history save করা গেল না। পুরোনো cover মুছে আবার চেষ্টা করো।");
+      }
+    }
+  };
+
+  const saveToHistory = (showMessage = true) => {
+    const snapshot = JSON.stringify({ data, template });
+    const isDuplicate = history.some(
+      (item) => JSON.stringify({ data: item.data, template: item.template }) === snapshot,
+    );
+    if (isDuplicate) {
+      if (showMessage) setMessage("এই cover-টা আগেই history-তে save করা আছে।");
+      return;
+    }
+    const item: HistoryItem = {
+      id: `${Date.now()}`,
+      savedAt: new Date().toISOString(),
+      template,
+      data,
+    };
+    persistHistory([item, ...history].slice(0, MAX_HISTORY));
+    if (showMessage) setMessage("Cover-টা history-তে save হলো ✅");
+  };
+
+  const printCover = () => {
+    saveToHistory(false);
+    window.print();
+  };
+
+  const loadFromHistory = (item: HistoryItem) => {
+    setData(normalizeData(item.data));
+    setTemplate(item.template);
+    setTab("preview");
+    setMessage("আগের cover-টা খুলে দিলাম। দরকারমতো বদলে আবার PDF নাও।");
+  };
+
+  const deleteFromHistory = (id: string) => {
+    persistHistory(history.filter((item) => item.id !== id));
+    setMessage("History থেকে cover-টা মুছে ফেললাম।");
+  };
 
   useEffect(() => {
     const el = previewRef.current;
@@ -146,7 +278,7 @@ export default function Home() {
             </div>
           </div>
           <button
-            onClick={() => window.print()}
+            onClick={printCover}
             className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
           >
             ⬇ PDF Download
@@ -163,6 +295,15 @@ export default function Home() {
             তথ্য বসাও, পাশে live preview দেখো, তারপর A4 PDF download করো।
             Login লাগবে না, সম্পূর্ণ free।
           </p>
+          <p className="mt-2 text-sm font-semibold text-emerald-800">
+            💾 তোমার তথ্য এই browser-এ auto-save হচ্ছে — পরের বার খুললেই আগের
+            তথ্য পেয়ে যাবে, আবার লিখতে হবে না।
+          </p>
+          {message && (
+            <p className="mx-auto mt-3 max-w-xl rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-900">
+              {message}
+            </p>
+          )}
         </div>
 
         <div className="no-print mb-5 grid grid-cols-2 gap-2 lg:hidden">
@@ -289,6 +430,99 @@ export default function Home() {
               </Field>
             </Section>
 
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <label className="flex cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={data.groupEnabled}
+                  onChange={(e) =>
+                    setData((d) => ({ ...d, groupEnabled: e.target.checked }))
+                  }
+                  className="h-5 w-5 accent-emerald-700"
+                />
+                <span>
+                  <span className="block text-base font-bold text-emerald-900">
+                    Group assignment?
+                  </span>
+                  <span className="block text-sm text-slate-500">
+                    চালু করলে cover-এ তুমিসহ সবার নাম আর roll একসাথে আসবে।
+                  </span>
+                </span>
+              </label>
+
+              {data.groupEnabled && (
+                <div className="mt-4 space-y-3">
+                  <p className="text-sm text-slate-600">
+                    ১ নম্বরে তুমি নিজে ({data.studentName || "তোমার নাম"}
+                    {data.roll ? `, Roll: ${data.roll}` : ""})। বাকিদের এখানে যোগ করো:
+                  </p>
+                  {data.groupMembers.map((member, i) => (
+                    <div key={i} className="flex gap-2">
+                      <input
+                        className={inputCls}
+                        value={member.name}
+                        placeholder={`সদস্য ${i + 2}-এর নাম`}
+                        onChange={(e) =>
+                          setData((d) => ({
+                            ...d,
+                            groupMembers: d.groupMembers.map((m, j) =>
+                              j === i ? { ...m, name: e.target.value } : m,
+                            ),
+                          }))
+                        }
+                      />
+                      <input
+                        className={`${inputCls} max-w-[150px]`}
+                        value={member.roll}
+                        placeholder="Roll"
+                        inputMode="numeric"
+                        onChange={(e) =>
+                          setData((d) => ({
+                            ...d,
+                            groupMembers: d.groupMembers.map((m, j) =>
+                              j === i ? { ...m, roll: e.target.value } : m,
+                            ),
+                          }))
+                        }
+                      />
+                      <button
+                        onClick={() =>
+                          setData((d) => ({
+                            ...d,
+                            groupMembers:
+                              d.groupMembers.length > 1
+                                ? d.groupMembers.filter((_, j) => j !== i)
+                                : [{ name: "", roll: "" }],
+                          }))
+                        }
+                        className="shrink-0 rounded-xl border border-red-200 px-3 font-semibold text-red-600"
+                        aria-label="সদস্য বাদ দাও"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    disabled={data.groupMembers.length >= MAX_MEMBERS}
+                    onClick={() =>
+                      setData((d) => ({
+                        ...d,
+                        groupMembers: [...d.groupMembers, { name: "", roll: "" }],
+                      }))
+                    }
+                    className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    ＋ আরেকজন সদস্য যোগ করো
+                  </button>
+                  {data.groupMembers.length >= MAX_MEMBERS && (
+                    <p className="text-sm text-slate-500">
+                      সর্বোচ্চ {MAX_MEMBERS + 1} জন (তুমিসহ) রাখা যায়, যাতে cover-এ জায়গা ধরে।
+                    </p>
+                  )}
+                </div>
+              )}
+            </section>
+
             <Section title="৫. শিক্ষকের তথ্য (Submitted To)">
               <Field label="শিক্ষকের নাম">
                 <input className={inputCls} value={data.teacherName} onChange={set("teacherName")} placeholder="যেমন: Md. Abdul Karim" />
@@ -303,9 +537,89 @@ export default function Home() {
               </div>
             </Section>
 
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-base font-bold text-emerald-900">
+                  🕘 আগের cover (History)
+                </h2>
+                <button
+                  onClick={() => saveToHistory(true)}
+                  className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800"
+                >
+                  এই cover-টা save করো
+                </button>
+              </div>
+              <p className="mb-4 text-sm text-slate-500">
+                PDF download করলেই cover-টা নিজে থেকে history-তে save হয়ে যাবে।
+                পরে এক click-এ খুলে শুধু course বদলেই নতুন cover বানাতে পারবে।
+                সর্বোচ্চ {MAX_HISTORY}টা থাকে।
+              </p>
+              {history.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                  এখনো কোনো cover save হয়নি। একটা PDF নিলেই এখানে দেখা যাবে।
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {history.map((item) => {
+                    const type = coverTypes.find(
+                      (t) => t.value === item.data.coverType,
+                    );
+                    const tpl = templates.find((t) => t.id === item.template);
+                    return (
+                      <li
+                        key={item.id}
+                        className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 px-4 py-3"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-bold text-slate-800">
+                            {item.data.courseTitle || type?.en || "Cover"}
+                            {item.data.courseCode
+                              ? ` (${item.data.courseCode})`
+                              : ""}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {type?.en} · {tpl?.name} template ·{" "}
+                            {new Date(item.savedAt).toLocaleDateString("bn-BD", {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            })}
+                            {item.data.groupEnabled ? " · Group" : ""}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => loadFromHistory(item)}
+                          className="rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-bold text-white"
+                        >
+                          খোলো
+                        </button>
+                        <button
+                          onClick={() => deleteFromHistory(item.id)}
+                          className="rounded-lg border border-red-200 px-3.5 py-2 text-sm font-semibold text-red-600"
+                        >
+                          মুছো
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {history.length > 0 && (
+                <button
+                  onClick={() => {
+                    persistHistory([]);
+                    setMessage("সব history মুছে ফেললাম।");
+                  }}
+                  className="mt-4 text-sm font-semibold text-red-600"
+                >
+                  সব history মুছে ফেলো
+                </button>
+              )}
+            </section>
+
             <div className="flex flex-wrap gap-3">
               <button
-                onClick={() => window.print()}
+                onClick={printCover}
                 className="flex-1 rounded-xl bg-emerald-700 px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-emerald-800"
               >
                 ⬇ PDF Download / Print
@@ -346,7 +660,7 @@ export default function Home() {
               </div>
             </div>
             <button
-              onClick={() => window.print()}
+              onClick={printCover}
               className="no-print mt-5 w-full rounded-xl bg-emerald-700 px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-emerald-800"
             >
               ⬇ এই cover-টা PDF download করো

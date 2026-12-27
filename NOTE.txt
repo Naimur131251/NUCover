@@ -1,15 +1,19 @@
-NUCover — Phase 1
+NUCover — Phase 2 (Phase 1-সহ পুরো project)
 
 কীভাবে চালাবে:
-1. এই zip extract করো
+1. এই zip extract করো (আগের Phase 1 folder-এর বদলে এটাই ব্যবহার করো)
 2. Folder-এর ভেতরে terminal খুলে লেখো: npm install
 3. তারপর লেখো: npm run dev
 4. Browser-এ http://localhost:3000 খোলো
 
-Test করে দেখো:
-- ৪টা template (Classic NU, Modern, Border, Bangla) বদলে দেখো
-- নিজের Roll, Reg, Course Code, শিক্ষকের নাম বসাও
-- PDF Download চেপে print window-তে Destination: Save as PDF, Paper: A4 দিয়ে save করো
-- Phone-এ খুলে Form / Preview tab দুটো দেখো
+Phase 2-তে নতুন যা পাবে:
+- Profile auto-save: নাম, Roll, Reg, College, Department, শিক্ষকের তথ্য — সব browser-এ save থাকবে। Page বন্ধ করে আবার খুললেও তথ্য থাকবে, আবার লিখতে হবে না।
+- Cover history: PDF download করলেই cover-টা history-তে save হবে। নিচে "আগের cover (History)" থেকে এক click-এ খুলে শুধু course বদলেই নতুন cover বানাতে পারবে। সর্বোচ্চ ২০টা থাকে।
+- Group assignment: "Group assignment?" চালু করে সদস্যদের নাম + roll যোগ করো (তুমিসহ সর্বোচ্চ ৮ জন)।
 
-কিছু বদলাতে চাইলে (রঙ, template, field) আমাকে বলো, Phase 2-তে profile save আর আগের cover-এর history আসবে।
+Test করে দেখো:
+- নিজের তথ্য বসিয়ে page reload দাও — তথ্য থাকার কথা
+- একটা PDF নাও, তারপর history-তে cover-টা এসেছে কিনা দেখো, "খোলো" চেপে ফিরিয়ে আনো
+- Group চালু করে ২-৩ জন সদস্য দিয়ে preview দেখো
+
+Phase 3-তে আসবে: college list, Google search-এ আসার ব্যবস্থা (SEO), আর Cloudflare Pages-এ live deploy।

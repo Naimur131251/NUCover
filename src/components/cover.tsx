@@ -18,6 +18,8 @@ export interface CoverData {
   teacherDepartment: string;
   submissionDate: string;
   logo: string | null;
+  groupEnabled: boolean;
+  groupMembers: { name: string; roll: string }[];
 }
 
 export const coverTypes = [
@@ -42,6 +44,7 @@ const labels = {
     year: "Year",
     designation: "Designation",
     date: "Date of Submission",
+    members: "Group Members",
   },
   bn: {
     university: "জাতীয় বিশ্ববিদ্যালয়, বাংলাদেশ",
@@ -57,6 +60,7 @@ const labels = {
     year: "বর্ষ",
     designation: "পদবি",
     date: "জমা দেওয়ার তারিখ",
+    members: "দলের সদস্য",
   },
 };
 
@@ -137,6 +141,13 @@ export default function Cover({
     ["", data.college],
   ];
 
+  const members = data.groupEnabled
+    ? [
+        { name: data.studentName, roll: data.roll },
+        ...(data.groupMembers ?? []).filter((m) => m.name.trim() || m.roll.trim()),
+      ]
+    : [];
+
   const submitted = (
     <div className="grid grid-cols-2 gap-10">
       <div>
@@ -145,13 +156,40 @@ export default function Cover({
             modern ? "border-emerald-700 text-emerald-800" : "border-slate-900"
           }`}
         >
-          {L.submittedBy}
+          {data.groupEnabled ? L.members : L.submittedBy}
         </h3>
-        <div className="space-y-2">
-          {byRows.map(([k, v]) => (
-            <Row key={k} label={k} value={v} />
-          ))}
-        </div>
+        {data.groupEnabled ? (
+          <div className="space-y-2">
+            <ol className="space-y-1.5">
+              {members.map((m, i) => (
+                <li key={i} className="break-words text-[17px] leading-snug">
+                  <span className="font-semibold">{i + 1}.</span>{" "}
+                  {m.name || "—"}
+                  {m.roll && (
+                    <span className="text-slate-600">
+                      {" "}
+                      ({L.roll}: {m.roll})
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <div className="space-y-2 pt-2">
+              <Row label={L.department} value={dept} />
+              <Row
+                label={L.year}
+                value={[data.program, data.year].filter(Boolean).join(", ")}
+              />
+              <Row label={L.session} value={data.session} />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {byRows.map(([k, v]) => (
+              <Row key={k} label={k} value={v} />
+            ))}
+          </div>
+        )}
       </div>
       <div>
         <h3
