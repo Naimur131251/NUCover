@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { colleges, departments } from "@/lib/colleges";
+import { courseTitles } from "@/lib/courses";
 import Cover, { coverTypes, type CoverData } from "@/components/cover";
 import {
   borderById,
@@ -708,7 +709,15 @@ export default function Home() {
                 </Field>
               </div>
               <Field label="Course Title">
-                <input className={inputCls} value={data.courseTitle} onChange={set("courseTitle")} placeholder="যেমন: Calculus" />
+                <input className={inputCls} value={data.courseTitle} onChange={set("courseTitle")} placeholder="তালিকা থেকে বেছে নাও, বা নিজে লেখো" list="course-titles" />
+                <datalist id="course-titles">
+                  {courseTitles.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+                <span className="mt-1.5 block text-xs text-slate-500">
+                  {courseTitles.length}টা পরিচিত course তালিকায় আছে। তোমারটা না থাকলে নিজে লিখে দাও।
+                </span>
               </Field>
               <Field label="Course Code">
                 <input className={inputCls} value={data.courseCode} onChange={set("courseCode")} placeholder="যেমন: 223701" inputMode="numeric" />
