@@ -766,7 +766,12 @@ export default function Home() {
                 <input className={inputCls} value={data.studentName} onChange={set("studentName")} placeholder="যেমন: MD Naimur Rahman" />
               </Field>
               <Field label="Session / শিক্ষাবর্ষ">
-                <input className={inputCls} value={data.session} onChange={set("session")} placeholder="যেমন: 2023-24" />
+                <input className={inputCls} value={data.session} onChange={set("session")} placeholder="তালিকা থেকে বেছে নাও, বা নিজে লেখো" list="sessions" />
+                <datalist id="sessions">
+                  {Array.from({ length: 16 }, (_, i) => 2015 + i).map((y) => (
+                    <option key={y} value={`${y}-${String(y + 1).slice(2)}`} />
+                  ))}
+                </datalist>
               </Field>
               <Field label="Roll No.">
                 <input className={inputCls} value={data.roll} onChange={set("roll")} placeholder="তোমার রোল নম্বর" inputMode="numeric" />
