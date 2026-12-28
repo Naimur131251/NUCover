@@ -13,7 +13,8 @@ export type LayoutId =
   | "ribbon"
   | "bottom-band"
   | "corner"
-  | "table-card";
+  | "table-card"
+  | "aesthetic";
 
 export type FontId = "serif" | "sans" | "mixed" | "elegant";
 export type TitleStyle = "underline" | "pill" | "boxed" | "plain" | "smallcaps";
@@ -82,6 +83,7 @@ const layoutFlavor: Record<LayoutId, string> = {
   "bottom-band": "Footer",
   corner: "Corner",
   "table-card": "Card",
+  aesthetic: "Aesthetic",
 };
 
 const layoutHint: Record<LayoutId, string> = {
@@ -95,6 +97,7 @@ const layoutHint: Record<LayoutId, string> = {
   "bottom-band": "নিচে রঙিন footer",
   corner: "কোণায় design",
   "table-card": "table card-এ তথ্য",
+  aesthetic: "নরম গোলাপি aesthetic",
 };
 
 const fonts: FontId[] = ["serif", "sans", "mixed", "elegant"];
@@ -154,6 +157,25 @@ function buildTemplates(): TemplateDef[] {
     deco: "none",
     seal: "ring",
   };
+  // Reference-style aesthetic template (soft pink, leaf corners, heart dividers).
+  list.push({
+    id: "rose-aesthetic",
+    name: "Rose Aesthetic",
+    hint: "নরম গোলাপি aesthetic",
+    palette: {
+      color: "Rose",
+      primary: "#a85d5d",
+      accent: "#d9a5a0",
+      soft: "#f6e3e0",
+      ink: "#4a3436",
+    },
+    layout: "aesthetic",
+    font: "elegant",
+    titleStyle: "plain",
+    infoStyle: "rows",
+    deco: "none",
+    seal: "double",
+  });
   return list;
 }
 

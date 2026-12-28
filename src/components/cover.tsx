@@ -808,6 +808,189 @@ export default function Cover({
       );
       break;
 
+    case "aesthetic": {
+      const leaf = (style: React.CSSProperties, flip = false) => (
+        <svg
+          viewBox="0 0 120 160"
+          style={style}
+          className="pointer-events-none absolute"
+          fill="none"
+          stroke={P.accent}
+          strokeWidth="1.6"
+        >
+          <g transform={flip ? "translate(120,0) scale(-1,1)" : undefined}>
+            <path d="M108 4 C84 44, 62 84, 40 150" />
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <path
+                key={i}
+                d={`M${100 - i * 11} ${22 + i * 22} q-26 -4 -34 -26 q24 0 34 26 Z`}
+              />
+            ))}
+            {[0, 1, 2, 3].map((i) => (
+              <path
+                key={`r${i}`}
+                d={`M${92 - i * 11} ${38 + i * 24} q24 -8 38 6 q-20 12 -38 -6 Z`}
+              />
+            ))}
+          </g>
+        </svg>
+      );
+      const heartDivider = (
+        <div className="flex items-center justify-center gap-3">
+          <div style={{ background: P.accent }} className="h-px w-[150px]" />
+          <span style={{ color: P.primary }} className="text-[15px]">♥</span>
+          <div style={{ background: P.accent }} className="h-px w-[150px]" />
+        </div>
+      );
+      const lineRow = (k: string, v: string) => (
+        <div className="flex items-end gap-3 text-[17px]">
+          <span className="w-[170px] shrink-0 font-semibold uppercase tracking-wide">{k}</span>
+          <span>:</span>
+          <span
+            style={{ borderColor: P.accent }}
+            className="min-w-0 flex-1 break-words border-b pb-0.5"
+          >
+            {v || " "}
+          </span>
+        </div>
+      );
+      const card = (heading: string, rows: [string, string][], extra?: React.ReactNode) => (
+        <div
+          style={{ borderColor: P.accent, background: "#fffdfb" }}
+          className="overflow-hidden rounded-[26px] border-2"
+        >
+          <div
+            style={{ background: P.soft, color: P.primary }}
+            className="py-3 text-center text-[17px] font-bold uppercase tracking-[0.18em]"
+          >
+            {heading} <span className="text-[13px]">🍃</span>
+          </div>
+          <div className="space-y-3.5 px-6 py-5">
+            {rows.map(([k, v], i) => (
+              <div key={i} className="flex items-end gap-2.5 text-[16px]">
+                <span className="w-[104px] shrink-0 font-semibold uppercase">{k}</span>
+                <span>:</span>
+                <span
+                  style={{ borderColor: P.accent }}
+                  className="min-w-0 flex-1 break-words border-b pb-0.5"
+                >
+                  {v || " "}
+                </span>
+              </div>
+            ))}
+            {extra}
+          </div>
+        </div>
+      );
+      body = (
+        <div className="relative flex h-full flex-col" style={{ background: "#fff9f6" }}>
+          <div
+            style={{ background: P.soft, borderRadius: "0 0 46% 54% / 0 0 70% 60%" }}
+            className="absolute -left-10 -top-14 h-[190px] w-[300px]"
+          />
+          <div
+            style={{ background: P.soft, borderRadius: "54% 0 0 46% / 60% 0 0 70%" }}
+            className="absolute -bottom-14 -right-10 h-[220px] w-[320px]"
+          />
+          {leaf({ right: 6, top: 0, width: 110, height: 150 })}
+          {leaf({ left: -6, top: 470, width: 80, height: 110 }, true)}
+          <div className="relative flex flex-1 flex-col px-[64px] py-[52px]">
+            <div className="flex items-center justify-center gap-6">
+              {seal(112)}
+              <div className="min-w-0 text-center">
+                <h1
+                  style={{ fontFamily: F.heading }}
+                  className="break-words text-[34px] font-bold uppercase leading-tight tracking-wide"
+                >
+                  {data.college || "College Name"}
+                </h1>
+                <p
+                  style={{ color: P.primary }}
+                  className="mt-2 text-[15px] font-semibold uppercase tracking-[0.22em]"
+                >
+                  {deptLine}
+                </p>
+              </div>
+            </div>
+            <div className="mt-6">{heartDivider}</div>
+            <h2
+              style={{ color: P.primary, fontFamily: F.heading }}
+              className="mt-5 text-center text-[52px] font-bold uppercase tracking-[0.08em]"
+            >
+              {typeLabel}
+            </h2>
+            {data.assignmentTitle && (
+              <p className="mx-auto mt-2 max-w-[560px] break-words text-center text-[21px] font-semibold">
+                {data.assignmentTitle}
+              </p>
+            )}
+            <div className="mt-4">{heartDivider}</div>
+
+            <div className="mx-auto mt-9 w-full max-w-[580px] space-y-4">
+              {lineRow(L.courseTitle, data.courseTitle)}
+              {lineRow(L.courseCode, data.courseCode)}
+            </div>
+
+            <div className="mt-auto grid grid-cols-2 gap-6">
+              {data.groupEnabled
+                ? card(L.members, [], (
+                    <ol className="space-y-2">
+                      {members.map((m, i) => (
+                        <li key={i} className="break-words text-[16px]">
+                          <b>{i + 1}.</b> {m.name || "—"}
+                          {m.roll ? ` (${L.roll}: ${m.roll})` : ""}
+                        </li>
+                      ))}
+                      <li className="pt-1 text-[15px]">{deptLine}</li>
+                      <li className="text-[15px]">
+                        {[data.program, data.year].filter(Boolean).join(", ")}
+                        {data.session ? ` · ${L.session}: ${data.session}` : ""}
+                      </li>
+                    </ol>
+                  ))
+                : card(L.submittedBy, byRows)}
+              {card(L.submittedTo, toRows.slice(0, 3), (
+                <div className="pt-2 text-center">
+                  <p className="break-words text-[16px] font-semibold uppercase">
+                    {data.college || "—"}
+                  </p>
+                  <p style={{ color: P.primary }} className="mt-1 text-[14px]">♥</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-11 flex items-end justify-between gap-8">
+              <div className="w-[300px]">
+                <p className="text-[16px] font-bold uppercase tracking-wide">{L.date}:</p>
+                <p
+                  style={{ borderColor: P.accent }}
+                  className="mt-2 border-b pb-1 text-[17px]"
+                >
+                  {formatDate(data.submissionDate, bangla)}
+                </p>
+              </div>
+              <div className="w-[250px] text-center">
+                <div
+                  style={{ borderColor: P.primary }}
+                  className="border-t-2 border-dashed pt-2"
+                >
+                  <p className="text-[15px] font-bold uppercase tracking-[0.14em]">
+                    {bangla ? "শিক্ষকের স্বাক্ষর" : "Signature of Teacher"}
+                  </p>
+                  <p style={{ color: P.primary }} className="mt-1 text-[14px]">♥</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            style={{ borderColor: P.accent }}
+            className="pointer-events-none absolute inset-[22px] border-2"
+          />
+        </div>
+      );
+      break;
+    }
+
     default: // center
       body = (
         <div className={`flex h-full flex-col items-center ${pad}`}>

@@ -21,12 +21,12 @@ const sample: CoverData = {
   assignmentTitle: "",
   courseTitle: "Calculus",
   courseCode: "",
-  college: "Padma Government College, Rajshahi",
+  college: "College Name",
   department: "Mathematics",
   program: "B.Sc (Honours)",
   year: "2nd Year",
   session: "2023-24",
-  studentName: "MD Naimur Rahman",
+  studentName: "Your Name",
   roll: "",
   reg: "",
   teacherName: "",
@@ -41,12 +41,12 @@ const sample: CoverData = {
 const blank: CoverData = {
   ...sample,
   courseTitle: "",
-  college: "",
+  college: "College Name",
   department: "",
   program: "B.Sc (Honours)",
   year: "1st Year",
   session: "",
-  studentName: "",
+  studentName: "Your Name",
   teacherDesignation: "",
   submissionDate: today(),
   logo: null,
@@ -842,7 +842,7 @@ export default function Home() {
           </h2>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {[
-              ["১. Template বেছে নাও", "১০০টা নামের design থেকে পছন্দমতো একটা, সাথে Border আর Bangla card নিজের মতো সাজাও।"],
+              ["১. Template বেছে নাও", "১০১টা নামের design থেকে পছন্দমতো একটা, সাথে Border আর Bangla card নিজের মতো সাজাও।"],
               ["২. তথ্য বসাও", "College, course, নিজের আর শিক্ষকের তথ্য। একবার বসালে পরের বার auto-save থেকে আসবে।"],
               ["৩. PDF download করো", "A4 size-এ print-ready PDF, সরাসরি print বা জমা দেওয়ার জন্য।"],
             ].map(([title, text]) => (

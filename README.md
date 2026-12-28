@@ -46,7 +46,7 @@
     <td width="50%" valign="top">
       <h3>🎨 Templates & Formats</h3>
       <ul>
-        <li><strong>100 Named Templates:</strong> Every design has its own searchable name (Classic NU, Royal Blue Minimal, Crimson Ribbon…) so friends can find the exact same design.</li>
+        <li><strong>101 Named Templates:</strong> Every design has its own searchable name (Classic NU, Royal Blue Minimal, Crimson Ribbon…) so friends can find the exact same design.</li>
         <li><strong>16 Border Designs:</strong> None, Double Line, Corner Design, Diamond Corners and more — mix any border with any template.</li>
         <li><strong>Bangla Toggle:</strong> Switch all cover labels to Bangla on any template with one button.</li>
         <li><strong>Design Share Link:</strong> Copy a link and your friend opens the exact same template + border + Bangla setting (no personal data in the link).</li>
