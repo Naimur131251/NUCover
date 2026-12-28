@@ -1064,10 +1064,10 @@ export default function Home() {
             <b className="text-slate-700">NUCover</b> — NU ছাত্রদের জন্য ফ্রি cover
             page maker। Made by <b className="text-slate-700">NU Student</b>
           </p>
-          <p className="mt-1 text-xs">
+          {/* <p className="mt-1 text-xs">
             এটি National University-এর অফিসিয়াল website নয়। তোমার তথ্য কোথাও
             পাঠানো হয় না, সব তোমার browser-এই থাকে।
-          </p>
+          </p> */}
         </div>
       </footer>
     </div>
