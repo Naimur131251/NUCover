@@ -19,6 +19,9 @@ export const SITE_URL = "https://nucover.pages.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  verification: {
+    google: "YcVqko1TIWcKYpxiT0BqGpSZkDSbDBxqKheFri7qbMI",
+  },
   title: "NUCover — NU Assignment Cover Page Maker | জাতীয় বিশ্ববিদ্যালয় কভার পেজ",
   description:
     "National University (NU) ছাত্রদের জন্য ফ্রি assignment, in-course, term paper ও practical cover page বানান। তথ্য বসান, live preview দেখুন, A4 PDF download করুন। Login লাগবে না।",
