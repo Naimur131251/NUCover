@@ -55,18 +55,7 @@ const blank: CoverData = {
 };
 
 const CURRENT_KEY = "nucover:current:v1";
-const HISTORY_KEY = "nucover:history:v1";
-const MAX_HISTORY = 20;
 const MAX_MEMBERS = 7;
-
-interface HistoryItem {
-  id: string;
-  savedAt: string;
-  template: string;
-  border?: BorderStyleId;
-  bangla?: boolean;
-  data: CoverData;
-}
 
 function normalizeData(raw: Partial<CoverData> | null | undefined): CoverData {
   return {
@@ -120,40 +109,6 @@ function Section({
   );
 }
 
-const faqs = [
-  {
-    q: "NU assignment cover page কীভাবে বানাবো?",
-    a: "Template বেছে নাও, college, department, course আর নিজের তথ্য বসাও। পাশে live preview-তে cover-টা দেখা যাবে। তারপর PDF Download button চেপে print window-তে Destination-এ Save as PDF বেছে নিলেই A4 PDF তৈরি।",
-  },
-  {
-    q: "এটা কি সত্যিই free? Login লাগবে?",
-    a: "হ্যাঁ, সম্পূর্ণ free এবং login লাগে না। Honours, Degree (Pass) আর Masters — National University-এর সব ছাত্রই ব্যবহার করতে পারবে।",
-  },
-  {
-    q: "আমার তথ্য কি কোথাও পাঠানো হয়?",
-    a: "না। তোমার নাম, roll, registration — সব তথ্য শুধু তোমার নিজের browser-এ save থাকে, যাতে পরের বার আবার লিখতে না হয়। কোনো server-এ কিছু পাঠানো হয় না।",
-  },
-  {
-    q: "Group assignment-এর cover বানানো যাবে?",
-    a: "যাবে। Group assignment চালু করে সদস্যদের নাম আর roll যোগ করো। তুমিসহ সর্বোচ্চ ৮ জনের নাম cover-এ একসাথে আসবে।",
-  },
-  {
-    q: "আমার college তালিকায় নেই, কী করবো?",
-    a: "সমস্যা নেই। College-এর নামের ঘরে নিজে লিখে দিলেই হবে, তালিকাটা শুধু তাড়াতাড়ি বেছে নেওয়ার সুবিধার জন্য। College-এর logo থাকলে upload-ও করতে পারবে।",
-  },
-  {
-    q: "Bangla cover page বানানো যাবে?",
-    a: "যাবে। Template section-এ Bangla button-টা চালু করলেই যেকোনো template-এর সব label বাংলায় আসবে — উপস্থাপনায়, যার নিকট উপস্থাপিত, রোল নং, শিক্ষাবর্ষসহ। আবার click করলে English ফিরে আসবে।",
-  },
-  {
-    q: "বন্ধুর cover-এর মতো হুবহু একই design কীভাবে পাবো?",
-    a: "প্রতিটা template-এর আলাদা নাম আছে — বন্ধু নামটা বললেই gallery-তে search করে একই design বেছে নিতে পারবে। আরো সহজ: বন্ধুকে বলো \u2018এই design-এর link share করো\u2019 button চেপে link পাঠাতে; link খুললেই একই template, border আর Bangla setting নিজে থেকে বসে যাবে। Link-এ কারো নাম/roll থাকে না।",
-  },
-  {
-    q: "কয়টা template আছে?",
-    a: "১০০টা আলাদা নামের template আছে, প্রতিটার design আলাদা। Border card চাপলে popup-এ ১৬ রকম border design আসবে (None সহ), পছন্দেরটা বেছে নিলেই cover-এ বসবে।",
-  },
-];
 
 
 function TemplateThumb({ tpl }: { tpl: TemplateDef }) {
@@ -162,7 +117,7 @@ function TemplateThumb({ tpl }: { tpl: TemplateDef }) {
     <div style={{ width: w, height: h, background: c }} className="rounded-full" />
   );
   return (
-    <div className="relative aspect-[794/1123] w-full overflow-hidden rounded-md border border-slate-200 bg-white">
+    <div className="relative aspect-794/1123 w-full overflow-hidden rounded-md border border-slate-200 bg-white">
       {tpl.layout === "band" && (
         <div style={{ background: P.primary }} className="absolute inset-x-0 top-0 h-[19%]" />
       )}
@@ -197,7 +152,7 @@ function TemplateThumb({ tpl }: { tpl: TemplateDef }) {
           }}
           className="h-[13%] aspect-square shrink-0 border-2"
         />
-        <div className={`mt-[7%] flex w-full flex-col gap-[5px] ${tpl.layout === "stripe" || tpl.layout === "minimal" ? "items-start" : "items-center"}`}>
+        <div className={`mt-[7%] flex w-full flex-col gap-1.25 ${tpl.layout === "stripe" || tpl.layout === "minimal" ? "items-start" : "items-center"}`}>
           {line("72%", tpl.layout === "band" ? "#ffffffaa" : P.primary, 5)}
           {line("52%")}
         </div>
@@ -205,13 +160,13 @@ function TemplateThumb({ tpl }: { tpl: TemplateDef }) {
           style={{ background: P.primary }}
           className={`mt-[16%] h-[6%] rounded-sm ${tpl.titleStyle === "pill" ? "w-[58%] rounded-full" : "w-[64%]"}`}
         />
-        <div className="mt-[9%] flex w-full flex-col items-center gap-[5px]">
+        <div className="mt-[9%] flex w-full flex-col items-center gap-1.25">
           {line("58%")}
           {line("44%")}
         </div>
         <div className="mt-auto mb-[13%] grid w-full grid-cols-2 gap-[8%]">
-          <div className="flex flex-col gap-[5px]">{line("90%")}{line("75%")}{line("82%")}</div>
-          <div className="flex flex-col gap-[5px]">{line("90%")}{line("70%")}{line("80%")}</div>
+          <div className="flex flex-col gap-1.25">{line("90%")}{line("75%")}{line("82%")}</div>
+          <div className="flex flex-col gap-1.25">{line("90%")}{line("70%")}{line("80%")}</div>
         </div>
       </div>
     </div>
@@ -244,15 +199,15 @@ function BorderThumb({ id, color }: { id: BorderStyleId; color: string }) {
     case "side-bars":
       return (
         <div className="relative h-14 w-full rounded-md bg-white">
-          <div style={{ background: color }} className="absolute bottom-1 left-1.5 top-1 w-[4px]" />
-          <div style={{ background: color }} className="absolute bottom-1 right-1.5 top-1 w-[4px]" />
+          <div style={{ background: color }} className="absolute bottom-1 left-1.5 top-1 w-1" />
+          <div style={{ background: color }} className="absolute bottom-1 right-1.5 top-1 w-1" />
         </div>
       );
     case "top-bottom":
       return (
         <div className="relative h-14 w-full rounded-md bg-white">
-          <div style={{ background: color }} className="absolute left-2 right-2 top-1.5 h-[3px]" />
-          <div style={{ background: color }} className="absolute bottom-1.5 left-2 right-2 h-[3px]" />
+          <div style={{ background: color }} className="absolute left-2 right-2 top-1.5 h-0.75" />
+          <div style={{ background: color }} className="absolute bottom-1.5 left-2 right-2 h-0.75" />
         </div>
       );
     case "corner":
@@ -306,12 +261,11 @@ export default function Home() {
   const border = borderById(borderId);
   const [tab, setTab] = useState<"form" | "preview">("form");
   const [scale, setScale] = useState(0.6);
-  const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
   const previewRef = useRef<HTMLDivElement>(null);
 
-  // আগের save করা তথ্য আর history browser থেকে ফিরিয়ে আনা
+  // আগের save করা তথ্য browser থেকে ফিরিয়ে আনা — শেষবারের cover-টাই থাকবে
   // localStorage শুধু browser-এ থাকে, তাই mount-এর পরেই state-এ বসাতে হয়
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -337,24 +291,6 @@ export default function Home() {
             setBorderId(migrated.borderId);
             setBangla(migrated.bangla);
           }
-        }
-      }
-      const savedHistory = localStorage.getItem(HISTORY_KEY);
-      if (savedHistory) {
-        const parsed = JSON.parse(savedHistory) as HistoryItem[];
-        if (Array.isArray(parsed)) {
-          setHistory(
-            parsed.map((item) => {
-              const migrated = migrateOldTemplate(item.template);
-              return {
-                ...item,
-                data: normalizeData(item.data),
-                template: migrated ? migrated.templateId : templateById(item.template).id,
-                border: item.border ?? migrated?.borderId ?? "none",
-                bangla: item.bangla ?? migrated?.bangla ?? false,
-              };
-            }),
-          );
         }
       }
       // Share link (?t=template&b=border&bn=1&type=assignment) থাকলে সেই design বসবে।
@@ -398,81 +334,8 @@ export default function Home() {
     }
   }, [data, templateId, borderId, bangla, loaded]);
 
-  const persistHistory = (items: HistoryItem[]) => {
-    setHistory(items);
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
-    } catch {
-      const withoutLogos = items.map((item) => ({
-        ...item,
-        data: { ...item.data, logo: null },
-      }));
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(withoutLogos));
-        setHistory(withoutLogos);
-      } catch {
-        setMessage("Browser-এর জায়গা শেষ, history save করা গেল না। পুরোনো cover মুছে আবার চেষ্টা করো।");
-      }
-    }
-  };
-
-  const saveToHistory = (showMessage = true) => {
-    const snapshot = JSON.stringify({ data, templateId, borderId, bangla });
-    const isDuplicate = history.some(
-      (item) =>
-        JSON.stringify({
-          data: item.data,
-          templateId: item.template,
-          borderId: item.border ?? "none",
-          bangla: item.bangla ?? false,
-        }) === snapshot,
-    );
-    if (isDuplicate) {
-      if (showMessage) setMessage("এই cover-টা আগেই history-তে save করা আছে।");
-      return;
-    }
-    const item: HistoryItem = {
-      id: `${Date.now()}`,
-      savedAt: new Date().toISOString(),
-      template: templateId,
-      border: borderId,
-      bangla,
-      data,
-    };
-    persistHistory([item, ...history].slice(0, MAX_HISTORY));
-    if (showMessage) setMessage("Cover-টা history-তে save হলো ✅");
-  };
-
   const printCover = () => {
-    saveToHistory(false);
     window.print();
-  };
-
-  const loadFromHistory = (item: HistoryItem) => {
-    setData(normalizeData(item.data));
-    setTemplateId(templateById(item.template).id);
-    setBorderId(borderById(item.border).id);
-    setBangla(Boolean(item.bangla));
-    setTab("preview");
-    setMessage("আগের cover-টা খুলে দিলাম। দরকারমতো বদলে আবার PDF নাও।");
-  };
-
-  const shareSite = async () => {
-    const shareData = {
-      title: "NUCover — NU Assignment Cover Page Maker",
-      text: "জাতীয় বিশ্ববিদ্যালয়ের assignment cover page ফ্রিতে বানাও, PDF download করো:",
-      url: window.location.href,
-    };
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else {
-        await navigator.clipboard.writeText(shareData.url);
-        setMessage("Link copy হলো ✅ বন্ধুদের পাঠিয়ে দাও।");
-      }
-    } catch {
-      // share বাতিল করলে কিছু করার নেই
-    }
   };
 
 
@@ -518,11 +381,6 @@ export default function Home() {
     } catch {
       setMessage("Link-টা ঠিকমতো বসাও, তারপর আবার চেষ্টা করো।");
     }
-  };
-
-  const deleteFromHistory = (id: string) => {
-    persistHistory(history.filter((item) => item.id !== id));
-    setMessage("History থেকে cover-টা মুছে ফেললাম।");
   };
 
   useEffect(() => {
@@ -595,21 +453,11 @@ export default function Home() {
             তথ্য বসাও, পাশে live preview দেখো, তারপর A4 PDF download করো।
             Login লাগবে না, সম্পূর্ণ free।
           </p>
-          <p className="mt-2 text-sm font-semibold text-emerald-800">
-            💾 তোমার তথ্য এই browser-এ auto-save হচ্ছে — পরের বার খুললেই আগের
-            তথ্য পেয়ে যাবে, আবার লিখতে হবে না।
-          </p>
           {message && (
             <p className="mx-auto mt-3 max-w-xl rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-900">
               {message}
             </p>
           )}
-          <button
-            onClick={shareSite}
-            className="mt-4 rounded-xl border border-emerald-300 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-50"
-          >
-            🔗 বন্ধুদের share করো
-          </button>
         </div>
 
         <div className="no-print mb-5 grid grid-cols-2 gap-2 lg:hidden">
@@ -630,106 +478,12 @@ export default function Home() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
           <div className={`no-print space-y-5 ${tab === "preview" ? "hidden lg:block" : ""}`}>
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-bold text-emerald-900">
-                  ১. Template বেছে নাও
-                </h2>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-                  এখন: {template.name}
-                </span>
-              </div>
-              <p className="mb-4 text-sm text-slate-500">
-                মোট {templates.length}টা আলাদা নামের design আছে। বন্ধুকে নামটা
-                বললেই সে search করে একই design পেয়ে যাবে।
-              </p>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  {
-                    name: template.name,
-                    hint: "সব design দেখতে click করো",
-                    active: true,
-                    onClick: () => setGalleryOpen(true),
-                  },
-                  {
-                    name: "Border",
-                    hint: "চারপাশে frame",
-                    active: borderId !== "none",
-                    onClick: () => setBorderOpen(true),
-                  },
-                  {
-                    name: "Bangla",
-                    hint: "সব label বাংলায়",
-                    active: bangla,
-                    onClick: () => setBangla((v) => !v),
-                  },
-                  {
-                    name: "🔗 Share",
-                    hint: "বন্ধুকে design পাঠাও",
-                    active: false,
-                    onClick: () => setShareOpen(true),
-                  },
-                ].map((card) => (
-                  <button
-                    key={card.name}
-                    onClick={card.onClick}
-                    aria-pressed={card.active}
-                    className={`rounded-xl border-2 p-4 text-left transition ${
-                      card.active
-                        ? "border-emerald-700 bg-emerald-50"
-                        : "border-slate-200 bg-white hover:border-emerald-300"
-                    }`}
-                  >
-                    <span className="block break-words font-bold leading-snug" title={card.name}>{card.name}</span>
-                    <span className="mt-1 block text-sm text-slate-500">
-                      {card.hint}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-            </section>
-
-            <Section title="২. Assignment-এর তথ্য">
-              <Field label="Cover-এর ধরন">
-                <select className={inputCls} value={data.coverType} onChange={set("coverType")}>
-                  {coverTypes.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.en} — {t.bn}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="জমা দেওয়ার তারিখ">
-                <input type="date" className={inputCls} value={data.submissionDate} onChange={set("submissionDate")} />
-              </Field>
-              <div className="sm:col-span-2">
-                <Field label="Assignment-এর শিরোনাম (যদি থাকে)">
-                  <input className={inputCls} value={data.assignmentTitle} onChange={set("assignmentTitle")} placeholder="যেমন: Limits and Continuity-এর উপর একটি আলোচনা" />
-                </Field>
-              </div>
-              <Field label="Course Title">
-                <input className={inputCls} value={data.courseTitle} onChange={set("courseTitle")} placeholder="তালিকা থেকে বেছে নাও, বা নিজে লেখো" list="course-titles" />
-                <datalist id="course-titles">
-                  {courseTitles.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
-                <span className="mt-1.5 block text-xs text-slate-500">
-                  {courseTitles.length}টা পরিচিত course তালিকায় আছে। তোমারটা না থাকলে নিজে লিখে দাও।
-                </span>
-              </Field>
-              <Field label="Course Code">
-                <input className={inputCls} value={data.courseCode} onChange={set("courseCode")} placeholder="যেমন: 223701" inputMode="numeric" />
-              </Field>
-            </Section>
-
-            <Section title="৩. College-এর তথ্য">
+            <Section title="১. College-এর তথ্য">
               <div className="sm:col-span-2">
                 <Field label="College-এর নাম">
                   <input className={inputCls} value={data.college} onChange={set("college")} placeholder="College-এর নাম লিখতে শুরু করো, তালিকা থেকে বেছে নাও" list="colleges" />
                   <datalist id="colleges">
-                    {colleges.map((c) => (
+                    {[...colleges].sort((a, b) => a.localeCompare(b)).map((c) => (
                       <option key={c} value={c} />
                     ))}
                   </datalist>
@@ -741,7 +495,7 @@ export default function Home() {
               <Field label="Department / বিভাগ">
                 <input className={inputCls} value={data.department} onChange={set("department")} placeholder="যেমন: Mathematics" list="departments" />
                 <datalist id="departments">
-                  {departments.map((d) => (
+                  {[...departments].sort((a, b) => a.localeCompare(b)).map((d) => (
                     <option key={d} value={d} />
                   ))}
                 </datalist>
@@ -761,7 +515,57 @@ export default function Home() {
               </Field>
             </Section>
 
-            <Section title="৪. তোমার তথ্য (Submitted By)">
+            <Section title="২. Assignment-এর তথ্য">
+              <Field label="Cover-এর ধরন">
+                <input
+                  className={inputCls}
+                  value={
+                    coverTypes.find((t) => t.value === data.coverType)
+                      ? `${coverTypes.find((t) => t.value === data.coverType)!.en} — ${coverTypes.find((t) => t.value === data.coverType)!.bn}`
+                      : data.coverType
+                  }
+                  onChange={(e) => {
+                    const found = coverTypes.find(
+                      (t) => `${t.en} — ${t.bn}` === e.target.value || t.en === e.target.value,
+                    );
+                    setData((d) => ({ ...d, coverType: found ? found.value : e.target.value }));
+                  }}
+                  placeholder="তালিকা থেকে বেছে নাও"
+                  list="cover-types"
+                />
+                <datalist id="cover-types">
+                  {[...coverTypes]
+                    .sort((a, b) => a.en.localeCompare(b.en))
+                    .map((t) => (
+                      <option key={t.value} value={`${t.en} — ${t.bn}`} />
+                    ))}
+                </datalist>
+              </Field>
+              <Field label="জমা দেওয়ার তারিখ">
+                <input type="date" className={inputCls} value={data.submissionDate} onChange={set("submissionDate")} />
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label="Assignment-এর শিরোনাম (যদি থাকে)">
+                  <input className={inputCls} value={data.assignmentTitle} onChange={set("assignmentTitle")} placeholder="যেমন: Limits and Continuity-এর উপর একটি আলোচনা" />
+                </Field>
+              </div>
+              <Field label="Course Title">
+                <input className={inputCls} value={data.courseTitle} onChange={set("courseTitle")} placeholder="তালিকা থেকে বেছে নাও, বা নিজে লেখো" list="course-titles" />
+                <datalist id="course-titles">
+                  {[...courseTitles].sort((a, b) => a.localeCompare(b)).map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+                <span className="mt-1.5 block text-xs text-slate-500">
+                  {courseTitles.length}টা পরিচিত course তালিকায় আছে। তোমারটা না থাকলে নিজে লিখে দাও।
+                </span>
+              </Field>
+              <Field label="Course Code">
+                <input className={inputCls} value={data.courseCode} onChange={set("courseCode")} placeholder="যেমন: 223701" inputMode="numeric" />
+              </Field>
+            </Section>
+
+            <Section title="৩. তোমার তথ্য (Submitted By)">
               <Field label="তোমার নাম">
                 <input className={inputCls} value={data.studentName} onChange={set("studentName")} placeholder="যেমন: MD Naimur Rahman" />
               </Field>
@@ -780,18 +584,20 @@ export default function Home() {
                 <input className={inputCls} value={data.reg} onChange={set("reg")} placeholder="তোমার রেজিস্ট্রেশন নম্বর" inputMode="numeric" />
               </Field>
               <Field label="Program">
-                <select className={inputCls} value={data.program} onChange={set("program")}>
-                  {programs.map((p) => (
-                    <option key={p}>{p}</option>
+                <input className={inputCls} value={data.program} onChange={set("program")} placeholder="তালিকা থেকে বেছে নাও, বা নিজে লেখো" list="programs" />
+                <datalist id="programs">
+                  {[...programs].sort((a, b) => a.localeCompare(b)).map((p) => (
+                    <option key={p} value={p} />
                   ))}
-                </select>
+                </datalist>
               </Field>
               <Field label="Year / বর্ষ">
-                <select className={inputCls} value={data.year} onChange={set("year")}>
-                  {years.map((y) => (
-                    <option key={y}>{y}</option>
+                <input className={inputCls} value={data.year} onChange={set("year")} placeholder="তালিকা থেকে বেছে নাও, বা নিজে লেখো" list="years" />
+                <datalist id="years">
+                  {[...years].sort((a, b) => a.localeCompare(b)).map((y) => (
+                    <option key={y} value={y} />
                   ))}
-                </select>
+                </datalist>
               </Field>
             </Section>
 
@@ -837,7 +643,7 @@ export default function Home() {
                         }
                       />
                       <input
-                        className={`${inputCls} max-w-[150px]`}
+                        className={`${inputCls} max-w-37.5`}
                         value={member.roll}
                         placeholder="Roll"
                         inputMode="numeric"
@@ -888,12 +694,29 @@ export default function Home() {
               )}
             </section>
 
-            <Section title="৫. শিক্ষকের তথ্য (Submitted To)">
+            <Section title="৪. শিক্ষকের তথ্য (Submitted To)">
               <Field label="শিক্ষকের নাম">
                 <input className={inputCls} value={data.teacherName} onChange={set("teacherName")} placeholder="যেমন: Md. Abdul Karim" />
               </Field>
               <Field label="পদবি (Designation)">
-                <input className={inputCls} value={data.teacherDesignation} onChange={set("teacherDesignation")} placeholder="যেমন: Lecturer / Assistant Professor" />
+                <input className={inputCls} value={data.teacherDesignation} onChange={set("teacherDesignation")} placeholder="তালিকা থেকে বেছে নাও, বা নিজে লেখো" list="designations" />
+                <datalist id="designations">
+                  {[
+                    "Lecturer",
+                    "Assistant Professor",
+                    "Associate Professor",
+                    "Professor",
+                    "Head of the Department",
+                    "Principal",
+                    "Vice Principal",
+                    "Demonstrator",
+                    "Senior Lecturer",
+                    "Part-time Teacher",
+                    "Guest Teacher",
+                  ].sort((a, b) => a.localeCompare(b)).map((d) => (
+                    <option key={d} value={d} />
+                  ))}
+                </datalist>
               </Field>
               <div className="sm:col-span-2">
                 <Field label="শিক্ষকের Department (খালি রাখলে তোমার department-ই বসবে)">
@@ -903,83 +726,63 @@ export default function Home() {
             </Section>
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-emerald-900">
-                  🕘 আগের cover (History)
+                  ৫. Template বেছে নাও
                 </h2>
-                <button
-                  onClick={() => saveToHistory(true)}
-                  className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800"
-                >
-                  এই cover-টা save করো
-                </button>
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+                  এখন: {template.name}
+                </span>
               </div>
               <p className="mb-4 text-sm text-slate-500">
-                PDF download করলেই cover-টা নিজে থেকে history-তে save হয়ে যাবে।
-                পরে এক click-এ খুলে শুধু course বদলেই নতুন cover বানাতে পারবে।
-                সর্বোচ্চ {MAX_HISTORY}টা থাকে।
+                মোট {templates.length}টা আলাদা নামের design আছে। বন্ধুকে নামটা
+                বললেই সে search করে একই design পেয়ে যাবে।
               </p>
-              {history.length === 0 ? (
-                <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
-                  এখনো কোনো cover save হয়নি। একটা PDF নিলেই এখানে দেখা যাবে।
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {history.map((item) => {
-                    const type = coverTypes.find(
-                      (t) => t.value === item.data.coverType,
-                    );
-                    const tpl = templateById(item.template);
-                    return (
-                      <li
-                        key={item.id}
-                        className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 px-4 py-3"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-slate-800">
-                            {item.data.courseTitle || type?.en || "Cover"}
-                            {item.data.courseCode
-                              ? ` (${item.data.courseCode})`
-                              : ""}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {type?.en} · {tpl.name} template · {borderById(item.border).name} border{item.bangla ? " · বাংলা" : ""} ·{" "}
-                            {new Date(item.savedAt).toLocaleDateString("bn-BD", {
-                              day: "numeric",
-                              month: "long",
-                              year: "numeric",
-                            })}
-                            {item.data.groupEnabled ? " · Group" : ""}
-                          </p>
-                        </div>
-                        <button
-                          onClick={() => loadFromHistory(item)}
-                          className="rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-bold text-white"
-                        >
-                          খোলো
-                        </button>
-                        <button
-                          onClick={() => deleteFromHistory(item.id)}
-                          className="rounded-lg border border-red-200 px-3.5 py-2 text-sm font-semibold text-red-600"
-                        >
-                          মুছো
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {history.length > 0 && (
-                <button
-                  onClick={() => {
-                    persistHistory([]);
-                    setMessage("সব history মুছে ফেললাম।");
-                  }}
-                  className="mt-4 text-sm font-semibold text-red-600"
-                >
-                  সব history মুছে ফেলো
-                </button>
-              )}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  {
+                    name: template.name,
+                    hint: "সব design দেখতে click করো",
+                    active: true,
+                    onClick: () => setGalleryOpen(true),
+                  },
+                  {
+                    name: "Border",
+                    hint: "চারপাশে frame",
+                    active: borderId !== "none",
+                    onClick: () => setBorderOpen(true),
+                  },
+                  {
+                    name: "Bangla",
+                    hint: "সব label বাংলায়",
+                    active: bangla,
+                    onClick: () => setBangla((v) => !v),
+                  },
+                  {
+                    name: "🔗 Share",
+                    hint: "বন্ধুকে design পাঠাও",
+                    active: false,
+                    onClick: () => setShareOpen(true),
+                  },
+                ].map((card) => (
+                  <button
+                    key={card.name}
+                    onClick={card.onClick}
+                    aria-pressed={card.active}
+                    className={`rounded-xl border-2 p-4 text-left transition ${
+                      card.active
+                        ? "border-emerald-700 bg-emerald-50"
+                        : "border-slate-200 bg-white hover:border-emerald-300"
+                    }`}
+                  >
+                    <span className="block wrap-break-word font-bold leading-snug" title={card.name}>{card.name}</span>
+                    <span className="mt-1 block text-sm text-slate-500">
+                      {card.hint}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
             </section>
 
             <div className="flex flex-wrap gap-3">
@@ -1053,24 +856,6 @@ export default function Home() {
             ))}
           </div>
 
-          <h2 className="mt-12 text-center text-xl font-bold sm:text-2xl">
-            সাধারণ প্রশ্ন
-          </h2>
-          <div className="mt-5 space-y-3">
-            {faqs.map((faq) => (
-              <details
-                key={faq.q}
-                className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
-              >
-                <summary className="cursor-pointer list-none font-bold text-slate-800 marker:hidden">
-                  {faq.q}
-                </summary>
-                <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
-                  {faq.a}
-                </p>
-              </details>
-            ))}
-          </div>
         </section>
       </main>
 
@@ -1277,7 +1062,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 text-center text-sm text-slate-500">
           <p>
             <b className="text-slate-700">NUCover</b> — NU ছাত্রদের জন্য ফ্রি cover
-            page maker। Made by <b className="text-slate-700">MD Naimur Rahman</b>
+            page maker। Made by <b className="text-slate-700">NU Student</b>
           </p>
           <p className="mt-1 text-xs">
             এটি National University-এর অফিসিয়াল website নয়। তোমার তথ্য কোথাও

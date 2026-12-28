@@ -65,10 +65,10 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>💾 Local Auto-Save & History</h3>
+      <h3>💾 Local Auto-Save</h3>
       <ul>
         <li><strong>Profile Auto-Save:</strong> Your name, roll, registration, session, and college stay saved in your browser so you only update the course next time.</li>
-        <li><strong>Cover History (Up to 20):</strong> Automatically saves generated covers locally so you can reopen, edit, or reprint in one click.</li>
+        <li><strong>Last Cover Remembered:</strong> Your most recent cover auto-saves in the browser, so when you visit again everything is right where you left it.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -99,7 +99,7 @@
 | **Language** | [TypeScript 5](https://www.typescriptlang.org) | Type-safe form state and template rendering |
 | **Styling** | [Tailwind CSS 4](https://tailwindcss.com) | Responsive UI and exact A4 print media styling |
 | **Typography** | Hind Siliguri & Noto Serif Bengali | Crisp English & Bengali academic typography |
-| **Storage** | Browser `localStorage` | 100% client-side profile auto-save & cover history |
+| **Storage** | Browser `localStorage` | 100% client-side auto-save of your last cover |
 | **Hosting** | [Cloudflare Pages](https://pages.cloudflare.com) | Fast global static edge deployment |
 
 ---
