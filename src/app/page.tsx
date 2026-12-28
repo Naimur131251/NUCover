@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { colleges, departments } from "@/lib/colleges";
-import Cover, {
-  coverTypes,
-  type CoverData,
-  type TemplateId,
-} from "@/components/cover";
+import Cover, { coverTypes, type CoverData } from "@/components/cover";
+import {
+  borderById,
+  borders,
+  migrateOldTemplate,
+  templateById,
+  templates,
+  type BorderStyleId,
+  type TemplateDef,
+} from "@/lib/templates";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -56,7 +61,9 @@ const MAX_MEMBERS = 7;
 interface HistoryItem {
   id: string;
   savedAt: string;
-  template: TemplateId;
+  template: string;
+  border?: BorderStyleId;
+  bangla?: boolean;
   data: CoverData;
 }
 
@@ -70,13 +77,6 @@ function normalizeData(raw: Partial<CoverData> | null | undefined): CoverData {
         : [{ name: "", roll: "" }],
   };
 }
-
-const templates: { id: TemplateId; name: string; hint: string }[] = [
-  { id: "classic", name: "Classic NU", hint: "সাধারণ, সব জায়গায় চলবে" },
-  { id: "modern", name: "Modern", hint: "রঙিন header" },
-  { id: "border", name: "Border", hint: "চারপাশে frame" },
-  { id: "bangla", name: "Bangla", hint: "সব label বাংলায়" },
-];
 
 const programs = [
   "B.A (Honours)", "B.S.S (Honours)", "B.Sc (Honours)", "B.B.A (Honours)",
@@ -142,13 +142,167 @@ const faqs = [
   },
   {
     q: "Bangla cover page বানানো যাবে?",
-    a: "যাবে। Template থেকে Bangla বেছে নিলে সব label বাংলায় আসবে — উপস্থাপনায়, যার নিকট উপস্থাপিত, রোল নং, শিক্ষাবর্ষসহ।",
+    a: "যাবে। Template section-এ Bangla button-টা চালু করলেই যেকোনো template-এর সব label বাংলায় আসবে — উপস্থাপনায়, যার নিকট উপস্থাপিত, রোল নং, শিক্ষাবর্ষসহ। আবার click করলে English ফিরে আসবে।",
+  },
+  {
+    q: "বন্ধুর cover-এর মতো হুবহু একই design কীভাবে পাবো?",
+    a: "প্রতিটা template-এর আলাদা নাম আছে — বন্ধু নামটা বললেই gallery-তে search করে একই design বেছে নিতে পারবে। আরো সহজ: বন্ধুকে বলো \u2018এই design-এর link share করো\u2019 button চেপে link পাঠাতে; link খুললেই একই template, border আর Bangla setting নিজে থেকে বসে যাবে। Link-এ কারো নাম/roll থাকে না।",
+  },
+  {
+    q: "কয়টা template আছে?",
+    a: "১০০টা আলাদা নামের template আছে, প্রতিটার design আলাদা। Border card চাপলে popup-এ ১৬ রকম border design আসবে (None সহ), পছন্দেরটা বেছে নিলেই cover-এ বসবে।",
   },
 ];
 
+
+function TemplateThumb({ tpl }: { tpl: TemplateDef }) {
+  const P = tpl.palette;
+  const line = (w: string, c = "#cbd5e1", h = 4) => (
+    <div style={{ width: w, height: h, background: c }} className="rounded-full" />
+  );
+  return (
+    <div className="relative aspect-[794/1123] w-full overflow-hidden rounded-md border border-slate-200 bg-white">
+      {tpl.layout === "band" && (
+        <div style={{ background: P.primary }} className="absolute inset-x-0 top-0 h-[19%]" />
+      )}
+      {tpl.layout === "stripe" && (
+        <>
+          <div style={{ background: P.primary }} className="absolute bottom-0 left-0 top-0 w-[9%]" />
+          <div style={{ background: P.accent }} className="absolute bottom-0 left-[12%] top-0 w-[2.5%]" />
+        </>
+      )}
+      {tpl.layout === "bottom-band" && (
+        <div style={{ background: P.primary }} className="absolute inset-x-0 bottom-0 h-[8%]" />
+      )}
+      {tpl.layout === "corner" && (
+        <>
+          <div style={{ background: P.primary, clipPath: "polygon(0 0,100% 0,0 100%)" }} className="absolute left-0 top-0 h-[16%] w-[28%]" />
+          <div style={{ background: P.accent, clipPath: "polygon(100% 0,100% 100%,0 100%)" }} className="absolute bottom-0 right-0 h-[16%] w-[28%] opacity-80" />
+        </>
+      )}
+      {tpl.layout === "ribbon" && (
+        <div style={{ background: P.primary }} className="absolute inset-x-0 top-[38%] h-[7%]" />
+      )}
+      <div
+        className={`absolute inset-0 flex flex-col ${
+          tpl.layout === "stripe" ? "items-start pl-[22%] pr-[8%]" : "items-center px-[10%]"
+        } ${tpl.layout === "band" ? "pt-[5%]" : "pt-[9%]"}`}
+      >
+        <div
+          style={{
+            borderColor: tpl.layout === "band" ? "#fff" : P.primary,
+            background: tpl.seal === "filled" && tpl.layout !== "band" ? P.primary : "transparent",
+            borderRadius: tpl.seal === "square" ? 5 : "50%",
+          }}
+          className="h-[13%] aspect-square shrink-0 border-2"
+        />
+        <div className={`mt-[7%] flex w-full flex-col gap-[5px] ${tpl.layout === "stripe" || tpl.layout === "minimal" ? "items-start" : "items-center"}`}>
+          {line("72%", tpl.layout === "band" ? "#ffffffaa" : P.primary, 5)}
+          {line("52%")}
+        </div>
+        <div
+          style={{ background: P.primary }}
+          className={`mt-[16%] h-[6%] rounded-sm ${tpl.titleStyle === "pill" ? "w-[58%] rounded-full" : "w-[64%]"}`}
+        />
+        <div className="mt-[9%] flex w-full flex-col items-center gap-[5px]">
+          {line("58%")}
+          {line("44%")}
+        </div>
+        <div className="mt-auto mb-[13%] grid w-full grid-cols-2 gap-[8%]">
+          <div className="flex flex-col gap-[5px]">{line("90%")}{line("75%")}{line("82%")}</div>
+          <div className="flex flex-col gap-[5px]">{line("90%")}{line("70%")}{line("80%")}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BorderThumb({ id, color }: { id: BorderStyleId; color: string }) {
+  const inner: React.CSSProperties = { position: "absolute", inset: 5 };
+  switch (id) {
+    case "none":
+      return <div className="relative h-14 w-full rounded-md bg-slate-50" />;
+    case "simple":
+      inner.border = `2px solid ${color}`; break;
+    case "double":
+      inner.border = `3px double ${color}`; break;
+    case "thin-double":
+      inner.border = `1px solid ${color}`; inner.boxShadow = `inset 0 0 0 2px #fff, inset 0 0 0 3px ${color}`; break;
+    case "thick":
+      inner.border = `5px solid ${color}`; break;
+    case "dashed":
+      inner.border = `2px dashed ${color}`; break;
+    case "dotted":
+      inner.border = `3px dotted ${color}`; break;
+    case "rounded":
+      inner.border = `2px solid ${color}`; inner.borderRadius = 12; break;
+    case "inset":
+      inner.border = `2px solid ${color}`; inner.boxShadow = `inset 0 0 0 3px #fff, inset 0 0 0 4px ${color}`; break;
+    case "triple":
+      inner.border = `2px solid ${color}`; inner.boxShadow = `inset 0 0 0 3px #fff, inset 0 0 0 4px ${color}, inset 0 0 0 6px #fff, inset 0 0 0 7px ${color}`; break;
+    case "side-bars":
+      return (
+        <div className="relative h-14 w-full rounded-md bg-white">
+          <div style={{ background: color }} className="absolute bottom-1 left-1.5 top-1 w-[4px]" />
+          <div style={{ background: color }} className="absolute bottom-1 right-1.5 top-1 w-[4px]" />
+        </div>
+      );
+    case "top-bottom":
+      return (
+        <div className="relative h-14 w-full rounded-md bg-white">
+          <div style={{ background: color }} className="absolute left-2 right-2 top-1.5 h-[3px]" />
+          <div style={{ background: color }} className="absolute bottom-1.5 left-2 right-2 h-[3px]" />
+        </div>
+      );
+    case "corner":
+    case "corner-bold":
+    case "diamond": {
+      const w = id === "corner-bold" ? 4 : 2;
+      const c = (s: React.CSSProperties) => (
+        <div style={{ position: "absolute", width: 15, height: 15, ...s }} />
+      );
+      return (
+        <div className="relative h-14 w-full rounded-md bg-white">
+          {c({ left: 4, top: 4, borderLeft: `${w}px solid ${color}`, borderTop: `${w}px solid ${color}` })}
+          {c({ right: 4, top: 4, borderRight: `${w}px solid ${color}`, borderTop: `${w}px solid ${color}` })}
+          {c({ left: 4, bottom: 4, borderLeft: `${w}px solid ${color}`, borderBottom: `${w}px solid ${color}` })}
+          {c({ right: 4, bottom: 4, borderRight: `${w}px solid ${color}`, borderBottom: `${w}px solid ${color}` })}
+          {id === "diamond" && (
+            <div style={{ background: color }} className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45" />
+          )}
+        </div>
+      );
+    }
+    case "ribbon-frame":
+      inner.border = `2px solid ${color}`;
+      return (
+        <div className="relative h-14 w-full rounded-md bg-white">
+          <div style={inner} />
+          <div style={{ background: color }} className="absolute left-1/2 top-0 h-2.5 w-8 -translate-x-1/2" />
+        </div>
+      );
+    default:
+      inner.border = `2px solid ${color}`;
+  }
+  return (
+    <div className="relative h-14 w-full rounded-md bg-white">
+      <div style={inner} />
+    </div>
+  );
+}
+
 export default function Home() {
   const [data, setData] = useState<CoverData>(sample);
-  const [template, setTemplate] = useState<TemplateId>("classic");
+  const [templateId, setTemplateId] = useState("classic-nu");
+  const [borderId, setBorderId] = useState<BorderStyleId>("none");
+  const [bangla, setBangla] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [borderOpen, setBorderOpen] = useState(false);
+  const [pasteLink, setPasteLink] = useState("");
+  const [gallerySearch, setGallerySearch] = useState("");
+  const template = templateById(templateId);
+  const border = borderById(borderId);
   const [tab, setTab] = useState<"form" | "preview">("form");
   const [scale, setScale] = useState(0.6);
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -165,19 +319,58 @@ export default function Home() {
       if (current) {
         const parsed = JSON.parse(current) as {
           data?: Partial<CoverData>;
-          template?: TemplateId;
+          template?: string;
+          templateId?: string;
+          borderId?: BorderStyleId;
+          bangla?: boolean;
         };
         if (parsed.data) setData(normalizeData(parsed.data));
-        if (parsed.template) setTemplate(parsed.template);
+        if (parsed.templateId) {
+          setTemplateId(templateById(parsed.templateId).id);
+          if (parsed.borderId) setBorderId(borderById(parsed.borderId).id);
+          setBangla(Boolean(parsed.bangla));
+        } else if (parsed.template) {
+          const migrated = migrateOldTemplate(parsed.template);
+          if (migrated) {
+            setTemplateId(migrated.templateId);
+            setBorderId(migrated.borderId);
+            setBangla(migrated.bangla);
+          }
+        }
       }
       const savedHistory = localStorage.getItem(HISTORY_KEY);
       if (savedHistory) {
         const parsed = JSON.parse(savedHistory) as HistoryItem[];
         if (Array.isArray(parsed)) {
           setHistory(
-            parsed.map((item) => ({ ...item, data: normalizeData(item.data) })),
+            parsed.map((item) => {
+              const migrated = migrateOldTemplate(item.template);
+              return {
+                ...item,
+                data: normalizeData(item.data),
+                template: migrated ? migrated.templateId : templateById(item.template).id,
+                border: item.border ?? migrated?.borderId ?? "none",
+                bangla: item.bangla ?? migrated?.bangla ?? false,
+              };
+            }),
           );
         }
+      }
+      // Share link (?t=template&b=border&bn=1&type=assignment) থাকলে সেই design বসবে।
+      // Link-এ কোনো ব্যক্তিগত তথ্য থাকে না, শুধু design-এর পছন্দ।
+      const params = new URLSearchParams(window.location.search);
+      const sharedTemplate = params.get("t");
+      if (sharedTemplate && templates.some((x) => x.id === sharedTemplate)) {
+        setTemplateId(sharedTemplate);
+        setBorderId(borderById(params.get("b")).id);
+        setBangla(params.get("bn") === "1");
+        const sharedType = params.get("type");
+        if (sharedType && coverTypes.some((x) => x.value === sharedType)) {
+          setData((d) => ({ ...d, coverType: sharedType }));
+        }
+        setMessage(
+          `বন্ধুর পাঠানো design বসে গেছে: ${templateById(sharedTemplate).name} template। এখন শুধু নিজের তথ্য বসাও।`,
+        );
       }
     } catch {
       // save করা data নষ্ট হলে sample দিয়েই শুরু হবে
@@ -190,19 +383,19 @@ export default function Home() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(CURRENT_KEY, JSON.stringify({ data, template }));
+      localStorage.setItem(CURRENT_KEY, JSON.stringify({ data, templateId, borderId, bangla }));
     } catch {
       // logo বড় হলে logo ছাড়া save করার চেষ্টা
       try {
         localStorage.setItem(
           CURRENT_KEY,
-          JSON.stringify({ data: { ...data, logo: null }, template }),
+          JSON.stringify({ data: { ...data, logo: null }, templateId, borderId, bangla }),
         );
       } catch {
         // browser storage বন্ধ থাকলে চুপচাপ বাদ
       }
     }
-  }, [data, template, loaded]);
+  }, [data, templateId, borderId, bangla, loaded]);
 
   const persistHistory = (items: HistoryItem[]) => {
     setHistory(items);
@@ -223,9 +416,15 @@ export default function Home() {
   };
 
   const saveToHistory = (showMessage = true) => {
-    const snapshot = JSON.stringify({ data, template });
+    const snapshot = JSON.stringify({ data, templateId, borderId, bangla });
     const isDuplicate = history.some(
-      (item) => JSON.stringify({ data: item.data, template: item.template }) === snapshot,
+      (item) =>
+        JSON.stringify({
+          data: item.data,
+          templateId: item.template,
+          borderId: item.border ?? "none",
+          bangla: item.bangla ?? false,
+        }) === snapshot,
     );
     if (isDuplicate) {
       if (showMessage) setMessage("এই cover-টা আগেই history-তে save করা আছে।");
@@ -234,7 +433,9 @@ export default function Home() {
     const item: HistoryItem = {
       id: `${Date.now()}`,
       savedAt: new Date().toISOString(),
-      template,
+      template: templateId,
+      border: borderId,
+      bangla,
       data,
     };
     persistHistory([item, ...history].slice(0, MAX_HISTORY));
@@ -248,7 +449,9 @@ export default function Home() {
 
   const loadFromHistory = (item: HistoryItem) => {
     setData(normalizeData(item.data));
-    setTemplate(item.template);
+    setTemplateId(templateById(item.template).id);
+    setBorderId(borderById(item.border).id);
+    setBangla(Boolean(item.bangla));
     setTab("preview");
     setMessage("আগের cover-টা খুলে দিলাম। দরকারমতো বদলে আবার PDF নাও।");
   };
@@ -271,6 +474,51 @@ export default function Home() {
     }
   };
 
+
+  const shareDesignLink = async () => {
+    const params = new URLSearchParams({
+      t: templateId,
+      b: borderId,
+      bn: bangla ? "1" : "0",
+      type: data.coverType,
+    });
+    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage(
+        `Design-এর link copy হলো ✅ বন্ধু link খুললেই ${template.name} template, ${border.name} border${bangla ? ", Bangla label" : ""} পেয়ে যাবে। Link-এ তোমার নাম/roll নেই।`,
+      );
+    } catch {
+      setMessage(`Link-টা copy করে বন্ধুকে পাঠাও: ${url}`);
+    }
+  };
+
+  const applySharedLink = () => {
+    try {
+      const url = new URL(pasteLink.trim());
+      const params = url.searchParams;
+      const sharedTemplate = params.get("t");
+      if (!sharedTemplate || !templates.some((x) => x.id === sharedTemplate)) {
+        setMessage("এই link-এ কোনো design পাওয়া গেল না। বন্ধুর পাঠানো পুরো link-টা বসাও।");
+        return;
+      }
+      setTemplateId(sharedTemplate);
+      setBorderId(borderById(params.get("b")).id);
+      setBangla(params.get("bn") === "1");
+      const sharedType = params.get("type");
+      if (sharedType && coverTypes.some((x) => x.value === sharedType)) {
+        setData((d) => ({ ...d, coverType: sharedType }));
+      }
+      setShareOpen(false);
+      setPasteLink("");
+      setMessage(
+        `বন্ধুর design বসে গেছে: ${templateById(sharedTemplate).name} template। এখন শুধু নিজের তথ্য বসাও।`,
+      );
+    } catch {
+      setMessage("Link-টা ঠিকমতো বসাও, তারপর আবার চেষ্টা করো।");
+    }
+  };
+
   const deleteFromHistory = (id: string) => {
     persistHistory(history.filter((item) => item.id !== id));
     setMessage("History থেকে cover-টা মুছে ফেললাম।");
@@ -285,6 +533,17 @@ export default function Home() {
     ro.observe(el);
     return () => ro.disconnect();
   }, [tab]);
+
+
+  const filteredTemplates = useMemo(() => {
+    const q = gallerySearch.trim().toLowerCase();
+    if (!q) return templates;
+    return templates.filter(
+      (tpl) =>
+        tpl.name.toLowerCase().includes(q) ||
+        tpl.hint.includes(gallerySearch.trim()),
+    );
+  }, [gallerySearch]);
 
   const set = (key: keyof CoverData) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -371,25 +630,63 @@ export default function Home() {
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
           <div className={`no-print space-y-5 ${tab === "preview" ? "hidden lg:block" : ""}`}>
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="mb-4 text-base font-bold text-emerald-900">
-                ১. Template বেছে নাও
-              </h2>
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-emerald-900">
+                  ১. Template বেছে নাও
+                </h2>
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+                  এখন: {template.name}
+                </span>
+              </div>
+              <p className="mb-4 text-sm text-slate-500">
+                মোট {templates.length}টা আলাদা নামের design আছে। বন্ধুকে নামটা
+                বললেই সে search করে একই design পেয়ে যাবে।
+              </p>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {templates.map((t) => (
+                {[
+                  {
+                    name: template.name,
+                    hint: "সব design দেখতে click করো",
+                    active: true,
+                    onClick: () => setGalleryOpen(true),
+                  },
+                  {
+                    name: "Border",
+                    hint: "চারপাশে frame",
+                    active: borderId !== "none",
+                    onClick: () => setBorderOpen(true),
+                  },
+                  {
+                    name: "Bangla",
+                    hint: "সব label বাংলায়",
+                    active: bangla,
+                    onClick: () => setBangla((v) => !v),
+                  },
+                  {
+                    name: "🔗 Share",
+                    hint: "বন্ধুকে design পাঠাও",
+                    active: false,
+                    onClick: () => setShareOpen(true),
+                  },
+                ].map((card) => (
                   <button
-                    key={t.id}
-                    onClick={() => setTemplate(t.id)}
-                    className={`rounded-xl border-2 px-3 py-3 text-left transition ${
-                      template === t.id
+                    key={card.name}
+                    onClick={card.onClick}
+                    aria-pressed={card.active}
+                    className={`rounded-xl border-2 p-4 text-left transition ${
+                      card.active
                         ? "border-emerald-700 bg-emerald-50"
                         : "border-slate-200 bg-white hover:border-emerald-300"
                     }`}
                   >
-                    <span className="block text-sm font-bold">{t.name}</span>
-                    <span className="mt-0.5 block text-xs text-slate-500">{t.hint}</span>
+                    <span className="block break-words font-bold leading-snug" title={card.name}>{card.name}</span>
+                    <span className="mt-1 block text-sm text-slate-500">
+                      {card.hint}
+                    </span>
                   </button>
                 ))}
               </div>
+
             </section>
 
             <Section title="২. Assignment-এর তথ্য">
@@ -526,7 +823,7 @@ export default function Home() {
                         }
                       />
                       <input
-                        className={`${inputCls} max-w-37.5`}
+                        className={`${inputCls} max-w-[150px]`}
                         value={member.roll}
                         placeholder="Roll"
                         inputMode="numeric"
@@ -618,7 +915,7 @@ export default function Home() {
                     const type = coverTypes.find(
                       (t) => t.value === item.data.coverType,
                     );
-                    const tpl = templates.find((t) => t.id === item.template);
+                    const tpl = templateById(item.template);
                     return (
                       <li
                         key={item.id}
@@ -632,7 +929,7 @@ export default function Home() {
                               : ""}
                           </p>
                           <p className="text-xs text-slate-500">
-                            {type?.en} · {tpl?.name} template ·{" "}
+                            {type?.en} · {tpl.name} template · {borderById(item.border).name} border{item.bangla ? " · বাংলা" : ""} ·{" "}
                             {new Date(item.savedAt).toLocaleDateString("bn-BD", {
                               day: "numeric",
                               month: "long",
@@ -710,7 +1007,7 @@ export default function Home() {
                 className="cover-scale origin-top-left"
                 style={{ transform: `scale(${scale})` }}
               >
-                <Cover data={data} template={template} />
+                <Cover data={data} template={template} border={border} bangla={bangla} />
               </div>
             </div>
             <button
@@ -728,7 +1025,7 @@ export default function Home() {
           </h2>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {[
-              ["১. Template বেছে নাও", "Classic NU, Modern, Border আর Bangla — পছন্দমতো একটা।"],
+              ["১. Template বেছে নাও", "১০০টা নামের design থেকে পছন্দমতো একটা, সাথে Border আর Bangla card নিজের মতো সাজাও।"],
               ["২. তথ্য বসাও", "College, course, নিজের আর শিক্ষকের তথ্য। একবার বসালে পরের বার auto-save থেকে আসবে।"],
               ["৩. PDF download করো", "A4 size-এ print-ready PDF, সরাসরি print বা জমা দেওয়ার জন্য।"],
             ].map(([title, text]) => (
@@ -762,6 +1059,205 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+
+      {borderOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 sm:items-center sm:p-6"
+          onClick={() => setBorderOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Border design"
+        >
+          <div
+            className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border-b border-slate-200 p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-bold text-emerald-900">
+                  🖼 Border design ({borders.length}টা)
+                </h2>
+                <button
+                  onClick={() => setBorderOpen(false)}
+                  className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-bold text-slate-700"
+                >
+                  ✕ বন্ধ করো
+                </button>
+              </div>
+              <p className="mt-2 text-sm text-slate-500">
+                পছন্দের border-এ click করলেই cover-এ বসে যাবে। Border না
+                চাইলে <b>None</b> বেছে নাও। এখন বেছে নেওয়া: <b>{border.name}</b>
+              </p>
+            </div>
+            <div className="overflow-y-auto p-5">
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                {borders.map((b) => (
+                  <button
+                    key={b.id}
+                    title={`${b.name} — ${b.hint}`}
+                    onClick={() => {
+                      setBorderId(b.id);
+                      setBorderOpen(false);
+                    }}
+                    className={`rounded-xl border-2 p-2 text-left transition ${
+                      borderId === b.id
+                        ? "border-emerald-700 bg-emerald-50"
+                        : "border-slate-200 bg-white hover:border-emerald-300"
+                    }`}
+                  >
+                    <BorderThumb id={b.id} color={template.palette.primary} />
+                    <span className="mt-2 block truncate text-[13px] font-bold">
+                      {b.name}
+                    </span>
+                    <span className="block truncate text-[11px] text-slate-500">
+                      {b.hint}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {shareOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 sm:items-center sm:p-6"
+          onClick={() => setShareOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Design share"
+        >
+          <div
+            className="w-full max-w-md rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-emerald-900">
+                🔗 Design share
+              </h2>
+              <button
+                onClick={() => setShareOpen(false)}
+                className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-bold text-slate-700"
+              >
+                ✕ বন্ধ করো
+              </button>
+            </div>
+
+            <button
+              onClick={async () => {
+                await shareDesignLink();
+                setShareOpen(false);
+              }}
+              className="mt-5 w-full rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 text-left transition hover:border-emerald-500"
+            >
+              <span className="block font-bold text-emerald-950">
+                ১. এই design-এর link share করো
+              </span>
+              <span className="mt-1 block text-sm text-slate-600">
+                এখনকার {template.name} template-এর link copy হবে। বন্ধু
+                খুললেই হুবহু এই design পেয়ে যাবে। Link-এ তোমার নাম/roll
+                থাকে না।
+              </span>
+            </button>
+
+            <div className="mt-4 rounded-2xl border-2 border-slate-200 p-4">
+              <p className="font-bold text-emerald-950">
+                ২. Share link-এর cover ব্যবহার করো
+              </p>
+              <p className="mt-1 text-sm text-slate-600">
+                বন্ধুর পাঠানো link-টা এখানে বসাও, তার design-টাই তোমার
+                cover-এ বসে যাবে।
+              </p>
+              <input
+                value={pasteLink}
+                onChange={(e) => setPasteLink(e.target.value)}
+                placeholder="বন্ধুর পাঠানো link বসাও"
+                className={`${inputCls} mt-3`}
+              />
+              <button
+                onClick={applySharedLink}
+                className="mt-3 w-full rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white transition hover:bg-emerald-800"
+              >
+                এই design-টা ব্যবহার করো
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {galleryOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 sm:items-center sm:p-6"
+          onClick={() => setGalleryOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Template gallery"
+        >
+          <div
+            className="flex max-h-[92vh] w-full max-w-5xl flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border-b border-slate-200 p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-bold text-emerald-900">
+                  🎨 সব Template ({templates.length}টা)
+                </h2>
+                <button
+                  onClick={() => setGalleryOpen(false)}
+                  className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-bold text-slate-700"
+                >
+                  ✕ বন্ধ করো
+                </button>
+              </div>
+              <input
+                autoFocus
+                value={gallerySearch}
+                onChange={(e) => setGallerySearch(e.target.value)}
+                placeholder="Template-এর নাম লিখে search করো — যেমন: Royal Blue"
+                className={`${inputCls} mt-4`}
+              />
+              <p className="mt-2 text-sm text-slate-500">
+                {filteredTemplates.length}টা design পাওয়া গেছে। পছন্দেরটায়
+                click করলেই cover-এ বসে যাবে।
+              </p>
+            </div>
+            <div className="overflow-y-auto p-5">
+              {filteredTemplates.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+                  এই নামে কোনো template নেই। নামটা ঠিক করে আবার লিখো।
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  {filteredTemplates.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      onClick={() => {
+                        setTemplateId(tpl.id);
+                        setGalleryOpen(false);
+                        setMessage(`${tpl.name} template বসে গেছে ✅`);
+                      }}
+                      className={`rounded-2xl border-2 p-2.5 text-left transition ${
+                        templateId === tpl.id
+                          ? "border-emerald-700 bg-emerald-50"
+                          : "border-slate-200 bg-white hover:border-emerald-300"
+                      }`}
+                    >
+                      <TemplateThumb tpl={tpl} />
+                      <span className="mt-2 block text-[13px] font-bold leading-tight">
+                        {tpl.name}
+                        {templateId === tpl.id ? " ✓" : ""}
+                      </span>
+                      <span className="block text-[11px] text-slate-500">{tpl.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="no-print border-t border-slate-200 bg-white py-6">
         <div className="mx-auto max-w-7xl px-4 text-center text-sm text-slate-500">
