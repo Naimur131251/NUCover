@@ -100,11 +100,15 @@ export default function Cover({
   template,
   border,
   bangla,
+  showDate = true,
+  showSignature = true,
 }: {
   data: CoverData;
   template: TemplateDef;
   border: BorderDef;
   bangla: boolean;
+  showDate?: boolean;
+  showSignature?: boolean;
 }) {
   const P = template.palette;
   const F = fonts(template.font);
@@ -407,12 +411,13 @@ export default function Cover({
     </div>
   );
 
-  const dateLine = (align: "center" | "left" = "center") => (
-    <p className={`text-[17px] ${align === "center" ? "text-center" : ""}`}>
-      <span className="font-bold">{L.date}:</span>{" "}
-      {formatDate(data.submissionDate, bangla)}
-    </p>
-  );
+  const dateLine = (align: "center" | "left" = "center") =>
+    showDate ? (
+      <p className={`text-[17px] ${align === "center" ? "text-center" : ""}`}>
+        <span className="font-bold">{L.date}:</span>{" "}
+        {formatDate(data.submissionDate, bangla)}
+      </p>
+    ) : null;
 
   const centerHeader = (sealSize = 104) => (
     <div className="flex flex-col items-center text-center">
@@ -740,9 +745,11 @@ export default function Cover({
             <span className="text-[16px] font-semibold">
               {deptLine}
             </span>
-            <span className="text-[16.5px]">
-              <b>{L.date}:</b> {formatDate(data.submissionDate, bangla)}
-            </span>
+            {showDate && (
+              <span className="text-[16.5px]">
+                <b>{L.date}:</b> {formatDate(data.submissionDate, bangla)}
+              </span>
+            )}
           </div>
         </div>
       );
@@ -960,6 +967,7 @@ export default function Cover({
             </div>
 
             <div className="mt-11 flex items-end justify-between gap-8">
+              {showDate ? (
               <div className="w-[300px]">
                 <p className="text-[16px] font-bold uppercase tracking-wide">{L.date}:</p>
                 <p
@@ -969,6 +977,10 @@ export default function Cover({
                   {formatDate(data.submissionDate, bangla)}
                 </p>
               </div>
+              ) : (
+                <div className="w-[300px]" />
+              )}
+              {showSignature ? (
               <div className="w-[250px] text-center">
                 <div
                   style={{ borderColor: P.primary }}
@@ -980,6 +992,9 @@ export default function Cover({
                   <p style={{ color: P.primary }} className="mt-1 text-[14px]">♥</p>
                 </div>
               </div>
+              ) : (
+                <div className="w-[250px]" />
+              )}
             </div>
           </div>
           <div
@@ -1009,6 +1024,18 @@ export default function Cover({
       className="cover-page relative h-[1123px] w-[794px] shrink-0 overflow-hidden bg-white shadow-2xl"
     >
       {body}
+      {showSignature && template.layout !== "aesthetic" && (
+        <div className="absolute bottom-[46px] right-[64px] w-[220px] text-center">
+          <div
+            style={{ borderColor: P.primary }}
+            className="border-t-2 border-dashed pt-2"
+          >
+            <p className="text-[14px] font-bold uppercase tracking-[0.12em]">
+              {bangla ? "শিক্ষকের স্বাক্ষর" : "Signature of Teacher"}
+            </p>
+          </div>
+        </div>
+      )}
       {borderOverlay}
     </div>
   );

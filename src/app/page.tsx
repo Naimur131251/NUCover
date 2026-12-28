@@ -252,6 +252,8 @@ export default function Home() {
   const [templateId, setTemplateId] = useState("classic-nu");
   const [borderId, setBorderId] = useState<BorderStyleId>("none");
   const [bangla, setBangla] = useState(false);
+  const [showDate, setShowDate] = useState(true);
+  const [showSignature, setShowSignature] = useState(true);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [borderOpen, setBorderOpen] = useState(false);
@@ -278,12 +280,16 @@ export default function Home() {
           templateId?: string;
           borderId?: BorderStyleId;
           bangla?: boolean;
+          showDate?: boolean;
+          showSignature?: boolean;
         };
         if (parsed.data) setData(normalizeData(parsed.data));
         if (parsed.templateId) {
           setTemplateId(templateById(parsed.templateId).id);
           if (parsed.borderId) setBorderId(borderById(parsed.borderId).id);
           setBangla(Boolean(parsed.bangla));
+          setShowDate(parsed.showDate !== false);
+          setShowSignature(parsed.showSignature !== false);
         } else if (parsed.template) {
           const migrated = migrateOldTemplate(parsed.template);
           if (migrated) {
@@ -320,19 +326,19 @@ export default function Home() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(CURRENT_KEY, JSON.stringify({ data, templateId, borderId, bangla }));
+      localStorage.setItem(CURRENT_KEY, JSON.stringify({ data, templateId, borderId, bangla, showDate, showSignature }));
     } catch {
       // logo বড় হলে logo ছাড়া save করার চেষ্টা
       try {
         localStorage.setItem(
           CURRENT_KEY,
-          JSON.stringify({ data: { ...data, logo: null }, templateId, borderId, bangla }),
+          JSON.stringify({ data: { ...data, logo: null }, templateId, borderId, bangla, showDate, showSignature }),
         );
       } catch {
         // browser storage বন্ধ থাকলে চুপচাপ বাদ
       }
     }
-  }, [data, templateId, borderId, bangla, loaded]);
+  }, [data, templateId, borderId, bangla, showDate, showSignature, loaded]);
 
   const printCover = () => {
     window.print();
@@ -783,6 +789,49 @@ export default function Home() {
                 ))}
               </div>
 
+              <div className="mt-4 space-y-2.5">
+                {[
+                  {
+                    label: "Date of Submission দেখাও",
+                    hint: "cover-এ জমা দেওয়ার তারিখ থাকবে কিনা",
+                    value: showDate,
+                    toggle: () => setShowDate((v) => !v),
+                  },
+                  {
+                    label: "Signature of Teacher দেখাও",
+                    hint: "শিক্ষকের স্বাক্ষরের জায়গা থাকবে কিনা",
+                    value: showSignature,
+                    toggle: () => setShowSignature((v) => !v),
+                  },
+                ].map((row) => (
+                  <button
+                    key={row.label}
+                    onClick={row.toggle}
+                    aria-pressed={row.value}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-emerald-300"
+                  >
+                    <span>
+                      <span className="block text-sm font-bold text-slate-800">
+                        {row.label}
+                      </span>
+                      <span className="block text-xs text-slate-500">
+                        {row.hint}
+                      </span>
+                    </span>
+                    <span
+                      className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                        row.value ? "bg-emerald-600" : "bg-slate-300"
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                          row.value ? "left-6" : "left-1"
+                        }`}
+                      />
+                    </span>
+                  </button>
+                ))}
+              </div>
             </section>
 
             <div className="flex flex-wrap gap-3">
@@ -824,7 +873,7 @@ export default function Home() {
                 className="cover-scale origin-top-left"
                 style={{ transform: `scale(${scale})` }}
               >
-                <Cover data={data} template={template} border={border} bangla={bangla} />
+                <Cover data={data} template={template} border={border} bangla={bangla} showDate={showDate} showSignature={showSignature} />
               </div>
             </div>
             <button
