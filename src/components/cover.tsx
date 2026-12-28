@@ -216,8 +216,8 @@ export default function Cover({
         );
       case "rules":
         return (
-          <div className="flex w-[220px] flex-col items-center gap-[5px]">
-            <div style={{ background: P.primary }} className="h-[3px] w-full" />
+          <div className="flex w-55 flex-col items-center gap-1.25">
+            <div style={{ background: P.primary }} className="h-0.75 w-full" />
             <div style={{ background: P.accent }} className="h-[1.5px] w-2/3" />
           </div>
         );
@@ -239,7 +239,7 @@ export default function Cover({
       ) : style === "boxed" ? (
         <span
           style={{ borderColor: P.primary, color: P.primary, fontFamily: F.heading }}
-          className="inline-block border-[3px] px-9 py-2.5 text-[32px] font-bold uppercase tracking-wide"
+          className="inline-block border-0.75 px-9 py-2.5 text-[32px] font-bold uppercase tracking-wide"
         >
           {typeLabel}
         </span>
@@ -271,7 +271,7 @@ export default function Cover({
         {data.assignmentTitle && (
           <p
             style={{ fontFamily: F.heading }}
-            className={`mt-5 max-w-[600px] break-words text-[25px] font-semibold leading-snug ${
+            className={`mt-5 max-w-150 wrap-break-word text-[25px] font-semibold leading-snug ${
               align === "center" ? "mx-auto" : ""
             }`}
           >
@@ -294,7 +294,7 @@ export default function Cover({
           ? { background: P.soft }
           : { borderColor: P.primary }
       }
-      className={`w-full max-w-[560px] space-y-2 px-6 py-4 ${
+      className={`w-full max-w-140 space-y-2 px-6 py-4 ${
         template.infoStyle === "cards" || template.layout === "badge"
           ? "rounded-2xl"
           : "border-y-2"
@@ -312,7 +312,7 @@ export default function Cover({
   const rowLine = ([k, v]: [string, string], i: number) => {
     if (!k)
       return (
-        <p key={i} className="break-words pl-[128px] text-[17px] leading-snug">
+        <p key={i} className="wrap-break-word pl-32 text-[17px] leading-snug">
           {v || "—"}
         </p>
       );
@@ -321,7 +321,7 @@ export default function Cover({
         <div key={i} className="flex items-baseline gap-2 text-[17px] leading-snug">
           <span className="shrink-0 font-semibold">{k}</span>
           <span className="min-w-4 flex-1 border-b border-dotted border-slate-400" />
-          <span className="min-w-0 break-words text-right">{v || "—"}</span>
+          <span className="min-w-0 wrap-break-word text-right">{v || "—"}</span>
         </div>
       );
     if (template.infoStyle === "table")
@@ -329,18 +329,18 @@ export default function Cover({
         <div
           key={i}
           style={{ borderColor: `${P.primary}33` }}
-          className="flex gap-2 border-b py-[5px] text-[16.5px] leading-snug last:border-b-0"
+          className="flex gap-2 border-b py-1.25 text-[16.5px] leading-snug last:border-b-0"
         >
-          <span className="w-[118px] shrink-0 font-semibold">{k}</span>
+          <span className="w-29.5 shrink-0 font-semibold">{k}</span>
           <span className="shrink-0">:</span>
-          <span className="min-w-0 break-words">{v || "—"}</span>
+          <span className="min-w-0 wrap-break-word">{v || "—"}</span>
         </div>
       );
     return (
       <div key={i} className="flex gap-2 text-[17px] leading-snug">
-        <span className="w-[118px] shrink-0 font-semibold">{k}</span>
+        <span className="w-29.5 shrink-0 font-semibold">{k}</span>
         <span className="shrink-0">:</span>
-        <span className="min-w-0 break-words">{v || "—"}</span>
+        <span className="min-w-0 wrap-break-word">{v || "—"}</span>
       </div>
     );
   };
@@ -376,7 +376,7 @@ export default function Cover({
     <div className="space-y-2">
       <ol className="space-y-1.5">
         {members.map((m, i) => (
-          <li key={i} className="break-words text-[17px] leading-snug">
+          <li key={i} className="wrap-break-word text-[17px] leading-snug">
             <span className="font-semibold">{i + 1}.</span> {m.name || "—"}
             {m.roll && (
               <span className="text-slate-600">
@@ -424,7 +424,7 @@ export default function Cover({
       {seal(sealSize)}
       <h1
         style={{ fontFamily: F.heading }}
-        className="mt-6 break-words text-[36px] font-bold leading-tight"
+        className="mt-6 wrap-break-word text-[36px] font-bold leading-tight"
       >
         {data.college || "College Name"}
       </h1>
@@ -586,7 +586,7 @@ export default function Cover({
   })();
 
   // ---------------------------------------------------------- layouts
-  const pad = border.id === "none" ? "px-[64px] py-[56px]" : "px-[72px] py-[64px]";
+  const pad = border.id === "none" ? "px-16 py-14" : "px-[72px] py-16";
 
   let body: React.ReactNode;
   switch (template.layout) {
@@ -595,21 +595,21 @@ export default function Cover({
         <div className="flex h-full flex-col">
           <div
             style={{ background: P.primary }}
-            className="flex items-center gap-6 px-[64px] py-[42px] text-white"
+            className="flex items-center gap-6 px-16 py-10.5 text-white"
           >
             {seal(104, true)}
             <div className="min-w-0">
               <h1
                 style={{ fontFamily: F.heading }}
-                className="mt-1 break-words text-[33px] font-bold leading-tight"
+                className="mt-1 wrap-break-word text-[33px] font-bold leading-tight"
               >
                 {data.college || "College Name"}
               </h1>
               <p className="mt-1 text-[20px] text-white/85">{deptLine}</p>
             </div>
           </div>
-          <div style={{ background: P.accent }} className="h-[6px] w-full" />
-          <div className="flex flex-1 flex-col px-[64px] py-[48px]">
+          <div style={{ background: P.accent }} className="h-1.5 w-full" />
+          <div className="flex flex-1 flex-col px-16 py-12">
             {titleBlock("left")}
             <div className="mt-9">{course("left")}</div>
             <div className="mt-auto">{submitted}</div>
@@ -621,14 +621,14 @@ export default function Cover({
 
     case "stripe":
       body = (
-        <div className="relative flex h-full flex-col py-[56px] pl-[104px] pr-[64px]">
-          <div style={{ background: P.primary }} className="absolute bottom-0 left-0 top-0 w-[26px]" />
-          <div style={{ background: P.accent }} className="absolute bottom-0 left-[34px] top-0 w-[6px]" />
+        <div className="relative flex h-full flex-col py-14 pl-26 pr-16">
+          <div style={{ background: P.primary }} className="absolute bottom-0 left-0 top-0 w-6.5" />
+          <div style={{ background: P.accent }} className="absolute bottom-0 left-8.5 top-0 w-1.5" />
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0">
               <h1
                 style={{ fontFamily: F.heading }}
-                className="break-words text-[34px] font-bold leading-tight"
+                className="wrap-break-word text-8.5 font-bold leading-tight"
               >
                 {data.college || "College Name"}
               </h1>
@@ -636,7 +636,7 @@ export default function Cover({
             </div>
             {seal(92)}
           </div>
-          <div className="mt-[58px]">{titleBlock("left")}</div>
+          <div className="mt-14.5">{titleBlock("left")}</div>
           <div className="mt-9">{course("left")}</div>
           <div className="mt-auto">{submitted}</div>
           <div className="mt-11">{dateLine("left")}</div>
@@ -652,7 +652,7 @@ export default function Cover({
             <div className="min-w-0">
               <h1
                 style={{ fontFamily: F.heading }}
-                className="break-words text-[27px] font-bold leading-tight"
+                className="wrap-break-word text-[27px] font-bold leading-tight"
               >
                 {data.college || "College Name"}
               </h1>
@@ -661,9 +661,9 @@ export default function Cover({
               </p>
             </div>
           </div>
-          <div style={{ background: P.primary }} className="mt-7 h-[3px] w-full" />
-          <div style={{ background: P.accent }} className="mt-[5px] h-[1.5px] w-1/3" />
-          <div className="mt-[64px]">{titleBlock("left")}</div>
+          <div style={{ background: P.primary }} className="mt-7 h-0.75 w-full" />
+          <div style={{ background: P.accent }} className="mt-1.25 h-[1.5px] w-1/3" />
+          <div className="mt-16">{titleBlock("left")}</div>
           <div className="mt-9">{course("left")}</div>
           <div className="mt-auto">{submitted}</div>
           <div className="mt-11">{dateLine("left")}</div>
@@ -679,15 +679,15 @@ export default function Cover({
             <div className="min-w-0 text-right">
               <h1
                 style={{ fontFamily: F.heading }}
-                className="break-words text-[31px] font-bold leading-tight"
+                className="wrap-break-word text-[31px] font-bold leading-tight"
               >
                 {data.college || "College Name"}
               </h1>
               <p className="mt-1.5 text-[20px]">{deptLine}</p>
             </div>
           </div>
-          <div style={{ background: P.soft }} className="mt-9 h-[10px] w-full rounded-full" />
-          <div className="mt-[54px]">{titleBlock("center")}</div>
+          <div style={{ background: P.soft }} className="mt-9 h-2.5 w-full rounded-full" />
+          <div className="mt-13.5">{titleBlock("center")}</div>
           <div className="mt-9">{course("center")}</div>
           <div className="mt-auto">{submitted}</div>
           <div className="mt-11">{dateLine("center")}</div>
@@ -697,25 +697,25 @@ export default function Cover({
 
     case "ribbon":
       body = (
-        <div className="flex h-full flex-col py-[56px]">
-          <div className="px-[64px]">{centerHeader(96)}</div>
+        <div className="flex h-full flex-col py-14">
+          <div className="px-16">{centerHeader(96)}</div>
           <div
             style={{ background: P.primary }}
-            className="mt-[52px] px-[64px] py-4 text-center text-white"
+            className="mt-13 px-16 py-4 text-center text-white"
           >
             <span
               style={{ fontFamily: F.heading }}
-              className="text-[34px] font-bold uppercase tracking-[0.14em]"
+              className="text-8.5 font-bold uppercase tracking-[0.14em]"
             >
               {typeLabel}
             </span>
           </div>
-          <div style={{ background: P.accent }} className="h-[5px] w-full" />
-          <div className="flex flex-1 flex-col px-[64px] pt-9">
+          <div style={{ background: P.accent }} className="h-1.25w-full" />
+          <div className="flex flex-1 flex-col px-16 pt-9">
             {data.assignmentTitle && (
               <p
                 style={{ fontFamily: F.heading }}
-                className="mx-auto max-w-[600px] break-words text-center text-[25px] font-semibold leading-snug"
+                className="mx-auto max-w-150 wrap-break-word text-center text-[25px] font-semibold leading-snug"
               >
                 {data.assignmentTitle}
               </p>
@@ -732,15 +732,15 @@ export default function Cover({
     case "bottom-band":
       body = (
         <div className="flex h-full flex-col">
-          <div className="flex flex-1 flex-col px-[64px] pt-[54px]">
+          <div className="flex flex-1 flex-col px-16 pt-13.5">
             {centerHeader(96)}
-            <div className="mt-[50px]">{titleBlock("center")}</div>
+            <div className="mt-12.5">{titleBlock("center")}</div>
             <div className="mt-9">{course("center")}</div>
             <div className="mt-auto pb-10">{submitted}</div>
           </div>
           <div
             style={{ background: P.primary }}
-            className="flex items-center justify-between px-[64px] py-5 text-white"
+            className="flex items-center justify-between px-16 py-5 text-white"
           >
             <span className="text-[16px] font-semibold">
               {deptLine}
@@ -760,14 +760,14 @@ export default function Cover({
         <div className={`relative flex h-full flex-col items-center ${pad}`}>
           <div
             style={{ background: P.primary, clipPath: "polygon(0 0, 100% 0, 0 100%)" }}
-            className="absolute left-0 top-0 h-[120px] w-[120px]"
+            className="absolute left-0 top-0 h-30 w-30"
           />
           <div
             style={{ background: P.accent, clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }}
-            className="absolute bottom-0 right-0 h-[120px] w-[120px] opacity-80"
+            className="absolute bottom-0 right-0 h-30 w-30 opacity-80"
           />
           {centerHeader(100)}
-          <div className="mt-[56px] w-full">{titleBlock("center")}</div>
+          <div className="mt-14 w-full">{titleBlock("center")}</div>
           <div className="mt-9 w-full">{course("center")}</div>
           <div className="mt-auto w-full">{submitted}</div>
           <div className="mt-11">{dateLine("center")}</div>
@@ -783,14 +783,14 @@ export default function Cover({
             <div className="min-w-0 text-left">
               <h1
                 style={{ fontFamily: F.heading }}
-                className="break-words text-[30px] font-bold leading-tight"
+                className="wrap-break-word text-[30px] font-bold leading-tight"
               >
                 {data.college || "College Name"}
               </h1>
               <p className="mt-1 text-[19px]">{deptLine}</p>
             </div>
           </div>
-          <div className="mt-[46px]">{titleBlock("center")}</div>
+          <div className="mt-11.5">{titleBlock("center")}</div>
           <div
             style={{ borderColor: `${P.primary}40` }}
             className="mt-9 rounded-2xl border-2 p-6"
@@ -807,7 +807,7 @@ export default function Cover({
       body = (
         <div className={`flex h-full flex-col items-center ${pad}`}>
           {centerHeader(108)}
-          <div className="mt-[58px] w-full">{titleBlock("center")}</div>
+          <div className="mt-14.5 w-full">{titleBlock("center")}</div>
           <div className="mt-9 w-full">{course("center")}</div>
           <div className="mt-auto w-full">{submitted}</div>
           <div className="mt-11">{dateLine("center")}</div>
@@ -844,18 +844,18 @@ export default function Cover({
       );
       const heartDivider = (
         <div className="flex items-center justify-center gap-3">
-          <div style={{ background: P.accent }} className="h-px w-[150px]" />
+          <div style={{ background: P.accent }} className="h-px w-37.5" />
           <span style={{ color: P.primary }} className="text-[15px]">♥</span>
-          <div style={{ background: P.accent }} className="h-px w-[150px]" />
+          <div style={{ background: P.accent }} className="h-px w-37.5" />
         </div>
       );
       const lineRow = (k: string, v: string) => (
         <div className="flex items-end gap-3 text-[17px]">
-          <span className="w-[170px] shrink-0 font-semibold uppercase tracking-wide">{k}</span>
+          <span className="w-42.5 shrink-0 font-semibold uppercase tracking-wide">{k}</span>
           <span>:</span>
           <span
             style={{ borderColor: P.accent }}
-            className="min-w-0 flex-1 break-words border-b pb-0.5"
+            className="min-w-0 flex-1 wrap-break-word border-b pb-0.5"
           >
             {v || " "}
           </span>
@@ -864,7 +864,7 @@ export default function Cover({
       const card = (heading: string, rows: [string, string][], extra?: React.ReactNode) => (
         <div
           style={{ borderColor: P.accent, background: "#fffdfb" }}
-          className="overflow-hidden rounded-[26px] border-2"
+          className="overflow-hidden rounded-6.5 border-2"
         >
           <div
             style={{ background: P.soft, color: P.primary }}
@@ -875,11 +875,11 @@ export default function Cover({
           <div className="space-y-3.5 px-6 py-5">
             {rows.map(([k, v], i) => (
               <div key={i} className="flex items-end gap-2.5 text-[16px]">
-                <span className="w-[104px] shrink-0 font-semibold uppercase">{k}</span>
+                <span className="w-26 shrink-0 font-semibold uppercase">{k}</span>
                 <span>:</span>
                 <span
                   style={{ borderColor: P.accent }}
-                  className="min-w-0 flex-1 break-words border-b pb-0.5"
+                  className="min-w-0 flex-1 wrap-break-word border-b pb-0.5"
                 >
                   {v || " "}
                 </span>
@@ -893,21 +893,21 @@ export default function Cover({
         <div className="relative flex h-full flex-col" style={{ background: "#fff9f6" }}>
           <div
             style={{ background: P.soft, borderRadius: "0 0 46% 54% / 0 0 70% 60%" }}
-            className="absolute -left-10 -top-14 h-[190px] w-[300px]"
+            className="absolute -left-10 -top-14 h-47.5 w-75"
           />
           <div
             style={{ background: P.soft, borderRadius: "54% 0 0 46% / 60% 0 0 70%" }}
-            className="absolute -bottom-14 -right-10 h-[220px] w-[320px]"
+            className="absolute -bottom-14 -right-10 h-55 w-[320px]"
           />
           {leaf({ right: 6, top: 0, width: 110, height: 150 })}
           {leaf({ left: -6, top: 470, width: 80, height: 110 }, true)}
-          <div className="relative flex flex-1 flex-col px-[64px] py-[52px]">
+          <div className="relative flex flex-1 flex-col px-16 py-13">
             <div className="flex items-center justify-center gap-6">
               {seal(112)}
               <div className="min-w-0 text-center">
                 <h1
                   style={{ fontFamily: F.heading }}
-                  className="break-words text-[34px] font-bold uppercase leading-tight tracking-wide"
+                  className="wrap-break-word text-8.5 font-bold uppercase leading-tight tracking-wide"
                 >
                   {data.college || "College Name"}
                 </h1>
@@ -922,18 +922,18 @@ export default function Cover({
             <div className="mt-6">{heartDivider}</div>
             <h2
               style={{ color: P.primary, fontFamily: F.heading }}
-              className="mt-5 text-center text-[52px] font-bold uppercase tracking-[0.08em]"
+              className="mt-5 text-center text-13 font-bold uppercase tracking-[0.08em]"
             >
               {typeLabel}
             </h2>
             {data.assignmentTitle && (
-              <p className="mx-auto mt-2 max-w-[560px] break-words text-center text-[21px] font-semibold">
+              <p className="mx-auto mt-2 max-w-140 wrap-break-word text-center text-[21px] font-semibold">
                 {data.assignmentTitle}
               </p>
             )}
             <div className="mt-4">{heartDivider}</div>
 
-            <div className="mx-auto mt-9 w-full max-w-[580px] space-y-4">
+            <div className="mx-auto mt-9 w-full max-w-145 space-y-4">
               {lineRow(L.courseTitle, data.courseTitle)}
               {lineRow(L.courseCode, data.courseCode)}
             </div>
@@ -943,7 +943,7 @@ export default function Cover({
                 ? card(L.members, [], (
                     <ol className="space-y-2">
                       {members.map((m, i) => (
-                        <li key={i} className="break-words text-[16px]">
+                        <li key={i} className="wrap-break-word text-[16px]">
                           <b>{i + 1}.</b> {m.name || "—"}
                           {m.roll ? ` (${L.roll}: ${m.roll})` : ""}
                         </li>
@@ -958,7 +958,7 @@ export default function Cover({
                 : card(L.submittedBy, byRows)}
               {card(L.submittedTo, toRows.slice(0, 3), (
                 <div className="pt-2 text-center">
-                  <p className="break-words text-[16px] font-semibold uppercase">
+                  <p className="wrap-break-word text-[16px] font-semibold uppercase">
                     {data.college || "—"}
                   </p>
                   <p style={{ color: P.primary }} className="mt-1 text-[14px]">♥</p>
@@ -968,7 +968,7 @@ export default function Cover({
 
             <div className="mt-11 flex items-end justify-between gap-8">
               {showDate ? (
-              <div className="w-[300px]">
+              <div className="w-75">
                 <p className="text-[16px] font-bold uppercase tracking-wide">{L.date}:</p>
                 <p
                   style={{ borderColor: P.accent }}
@@ -978,10 +978,10 @@ export default function Cover({
                 </p>
               </div>
               ) : (
-                <div className="w-[300px]" />
+                <div className="w-75" />
               )}
               {showSignature ? (
-              <div className="w-[250px] text-center">
+              <div className="w-62.5 text-center">
                 <div
                   style={{ borderColor: P.primary }}
                   className="border-t-2 border-dashed pt-2"
@@ -993,13 +993,13 @@ export default function Cover({
                 </div>
               </div>
               ) : (
-                <div className="w-[250px]" />
+                <div className="w-62.5" />
               )}
             </div>
           </div>
           <div
             style={{ borderColor: P.accent }}
-            className="pointer-events-none absolute inset-[22px] border-2"
+            className="pointer-events-none absolute inset-5.5 border-2"
           />
         </div>
       );
@@ -1010,7 +1010,7 @@ export default function Cover({
       body = (
         <div className={`flex h-full flex-col items-center ${pad}`}>
           {centerHeader(104)}
-          <div className="mt-[60px] w-full">{titleBlock("center")}</div>
+          <div className="mt-15 w-full">{titleBlock("center")}</div>
           <div className="mt-10 w-full">{course("center")}</div>
           <div className="mt-auto w-full">{submitted}</div>
           <div className="mt-12">{dateLine("center")}</div>
@@ -1021,11 +1021,11 @@ export default function Cover({
   return (
     <div
       style={{ color: P.ink, fontFamily: F.body }}
-      className="cover-page relative h-[1123px] w-[794px] shrink-0 overflow-hidden bg-white shadow-2xl"
+      className="cover-page relative h-280.75 w-198.5 shrink-0 overflow-hidden bg-white shadow-2xl"
     >
       {body}
       {showSignature && template.layout !== "aesthetic" && (
-        <div className="absolute bottom-[46px] right-[64px] w-[220px] text-center">
+        <div className="absolute bottom-11.5 right-16 w-55 text-center">
           <div
             style={{ borderColor: P.primary }}
             className="border-t-2 border-dashed pt-2"

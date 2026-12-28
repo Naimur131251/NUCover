@@ -251,3 +251,57 @@ export function migrateOldTemplate(old: string | null | undefined): {
       return null;
   }
 }
+
+// --- Theme colour override -------------------------------------------------
+// One chosen colour -> full palette (primary/accent/soft/ink) via HSL shifts,
+// so any template can be recoloured while keeping its design.
+function hexToHsl(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16) / 255;
+  const g = parseInt(h.slice(2, 4), 16) / 255;
+  const b = parseInt(h.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let hue = 0;
+  if (max === r) hue = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+  else if (max === g) hue = ((b - r) / d + 2) * 60;
+  else hue = ((r - g) / d + 4) * 60;
+  return [hue, s, l];
+}
+
+function hsl(h: number, s: number, l: number): string {
+  return `hsl(${Math.round(h)}, ${Math.round(Math.min(1, Math.max(0, s)) * 100)}%, ${Math.round(
+    Math.min(1, Math.max(0, l)) * 100,
+  )}%)`;
+}
+
+export function paletteFromColor(hex: string): Palette {
+  const [h, s, l] = hexToHsl(hex);
+  const sat = Math.max(s, 0.25);
+  return {
+    color: "Custom",
+    primary: hsl(h, sat, Math.min(Math.max(l, 0.28), 0.45)),
+    accent: hsl(h, Math.max(sat - 0.15, 0.2), 0.68),
+    soft: hsl(h, Math.max(sat - 0.25, 0.15), 0.92),
+    ink: hsl(h, Math.min(sat, 0.45), 0.16),
+  };
+}
+
+export const themeColors: { name: string; hex: string }[] = [
+  { name: "Rose", hex: "#a85d5d" },
+  { name: "Emerald", hex: "#047857" },
+  { name: "Royal Blue", hex: "#1d4ed8" },
+  { name: "Purple", hex: "#7c3aed" },
+  { name: "Crimson", hex: "#be123c" },
+  { name: "Teal", hex: "#0f766e" },
+  { name: "Orange", hex: "#ea580c" },
+  { name: "Pink", hex: "#db2777" },
+  { name: "Indigo", hex: "#4338ca" },
+  { name: "Maroon", hex: "#7f1d1d" },
+  { name: "Slate", hex: "#334155" },
+  { name: "Black", hex: "#111827" },
+];

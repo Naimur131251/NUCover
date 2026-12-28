@@ -8,9 +8,12 @@ import {
   borderById,
   borders,
   migrateOldTemplate,
+  paletteFromColor,
   templateById,
+  themeColors,
   templates,
   type BorderStyleId,
+  type Palette,
   type TemplateDef,
 } from "@/lib/templates";
 
@@ -55,6 +58,22 @@ const blank: CoverData = {
 };
 
 const CURRENT_KEY = "nucover:current:v1";
+const MY_TEMPLATES_KEY = "nucover:my-templates:v1";
+const RECENT_KEY = "nucover:recent-templates:v1";
+
+interface MyTemplate {
+  id: string;
+  name: string;
+  templateId: string;
+  borderId: BorderStyleId;
+  bangla: boolean;
+  themeColor: string | null;
+  customPalette: Partial<Palette> | null;
+  showDate: boolean;
+  showSignature: boolean;
+  coverType: string;
+  savedAt: string;
+}
 const MAX_MEMBERS = 7;
 
 function normalizeData(raw: Partial<CoverData> | null | undefined): CoverData {
@@ -254,24 +273,58 @@ export default function Home() {
   const [bangla, setBangla] = useState(false);
   const [showDate, setShowDate] = useState(true);
   const [showSignature, setShowSignature] = useState(true);
+  const [themeColor, setThemeColor] = useState<string | null>(null);
+  const [customPalette, setCustomPalette] = useState<Partial<Palette> | null>(null);
+  const [colorEdit, setColorEdit] = useState(false);
+  const [activeSlot, setActiveSlot] = useState<keyof Palette>("primary");
+  const [showBefore, setShowBefore] = useState(false);
+  const [myTemplates, setMyTemplates] = useState<MyTemplate[]>([]);
+  const [myName, setMyName] = useState("");
+  const [recentIds, setRecentIds] = useState<string[]>([]);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [borderOpen, setBorderOpen] = useState(false);
   const [pasteLink, setPasteLink] = useState("");
   const [gallerySearch, setGallerySearch] = useState("");
-  const template = templateById(templateId);
+  const baseTemplate = templateById(templateId);
+  const themedPalette = themeColor
+    ? paletteFromColor(themeColor)
+    : baseTemplate.palette;
+  const template = showBefore
+    ? baseTemplate
+    : {
+        ...baseTemplate,
+        palette: { ...themedPalette, ...(customPalette ?? {}) },
+      };
   const border = borderById(borderId);
   const [tab, setTab] = useState<"form" | "preview">("form");
   const [scale, setScale] = useState(0.6);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
   const previewRef = useRef<HTMLDivElement>(null);
+  const idCounter = useRef(0);
 
   // আগের save করা তথ্য browser থেকে ফিরিয়ে আনা — শেষবারের cover-টাই থাকবে
   // localStorage শুধু browser-এ থাকে, তাই mount-এর পরেই state-এ বসাতে হয়
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
+      const savedMine = localStorage.getItem(MY_TEMPLATES_KEY);
+      if (savedMine) {
+        const parsedMine = JSON.parse(savedMine) as MyTemplate[];
+        if (Array.isArray(parsedMine)) setMyTemplates(parsedMine);
+      }
+      const savedRecent = localStorage.getItem(RECENT_KEY);
+      if (savedRecent) {
+        const parsedRecent = JSON.parse(savedRecent) as string[];
+        if (Array.isArray(parsedRecent)) {
+          setRecentIds(
+            parsedRecent.filter((id) =>
+              templates.some((t) => t.id === id),
+            ),
+          );
+        }
+      }
       const current = localStorage.getItem(CURRENT_KEY);
       if (current) {
         const parsed = JSON.parse(current) as {
@@ -282,6 +335,8 @@ export default function Home() {
           bangla?: boolean;
           showDate?: boolean;
           showSignature?: boolean;
+          themeColor?: string | null;
+          customPalette?: Partial<Palette> | null;
         };
         if (parsed.data) setData(normalizeData(parsed.data));
         if (parsed.templateId) {
@@ -290,6 +345,8 @@ export default function Home() {
           setBangla(Boolean(parsed.bangla));
           setShowDate(parsed.showDate !== false);
           setShowSignature(parsed.showSignature !== false);
+          if (parsed.themeColor) setThemeColor(parsed.themeColor);
+          if (parsed.customPalette) setCustomPalette(parsed.customPalette);
         } else if (parsed.template) {
           const migrated = migrateOldTemplate(parsed.template);
           if (migrated) {
@@ -307,6 +364,10 @@ export default function Home() {
         setTemplateId(sharedTemplate);
         setBorderId(borderById(params.get("b")).id);
         setBangla(params.get("bn") === "1");
+        const sharedColor = params.get("c");
+        if (sharedColor && /^[0-9a-fA-F]{6}$/.test(sharedColor)) {
+          setThemeColor(`#${sharedColor}`);
+        }
         const sharedType = params.get("type");
         if (sharedType && coverTypes.some((x) => x.value === sharedType)) {
           setData((d) => ({ ...d, coverType: sharedType }));
@@ -326,31 +387,122 @@ export default function Home() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(CURRENT_KEY, JSON.stringify({ data, templateId, borderId, bangla, showDate, showSignature }));
+      localStorage.setItem(CURRENT_KEY, JSON.stringify({ data, templateId, borderId, bangla, showDate, showSignature, themeColor, customPalette }));
     } catch {
       // logo বড় হলে logo ছাড়া save করার চেষ্টা
       try {
         localStorage.setItem(
           CURRENT_KEY,
-          JSON.stringify({ data: { ...data, logo: null }, templateId, borderId, bangla, showDate, showSignature }),
+          JSON.stringify({ data: { ...data, logo: null }, templateId, borderId, bangla, showDate, showSignature, themeColor, customPalette }),
         );
       } catch {
         // browser storage বন্ধ থাকলে চুপচাপ বাদ
       }
     }
-  }, [data, templateId, borderId, bangla, showDate, showSignature, loaded]);
+  }, [data, templateId, borderId, bangla, showDate, showSignature, themeColor, customPalette, loaded]);
+
+  const persistMyTemplates = (items: MyTemplate[]) => {
+    setMyTemplates(items);
+    try {
+      localStorage.setItem(MY_TEMPLATES_KEY, JSON.stringify(items));
+    } catch {
+      // storage বন্ধ থাকলে চুপচাপ বাদ
+    }
+  };
+
+  const currentDesign = (name: string): MyTemplate => ({
+    id: `mine-${++idCounter.current}-${templateId}`,
+    name,
+    templateId,
+    borderId,
+    bangla,
+    themeColor,
+    customPalette,
+    showDate,
+    showSignature,
+    coverType: data.coverType,
+    savedAt: new Date().toISOString(),
+  });
+
+  const saveMyTemplate = () => {
+    const name = myName.trim() || `${baseTemplate.name} — আমার design`;
+    persistMyTemplates([currentDesign(name), ...myTemplates].slice(0, 30));
+    setMyName("");
+    setMessage(`"${name}" আমার Template-এ save হলো ✅ Gallery খুললেই উপরে পাবে।`);
+  };
+
+  // Download/share-এর সময় রঙ বদলানো থাকলে নিজে থেকে আমার Template-এ যোগ হবে
+  const autoSaveMyTemplate = () => {
+    if (!themeColor && !customPalette) return;
+    const design = currentDesign(`${baseTemplate.name} — আমার design`);
+    const key = (d: MyTemplate) =>
+      JSON.stringify({
+        t: d.templateId,
+        b: d.borderId,
+        bn: d.bangla,
+        c: d.themeColor,
+        p: d.customPalette,
+      });
+    if (myTemplates.some((d) => key(d) === key(design))) return;
+    persistMyTemplates([design, ...myTemplates].slice(0, 30));
+  };
+
+  const applyMyTemplate = (d: MyTemplate) => {
+    setTemplateId(templateById(d.templateId).id);
+    setBorderId(borderById(d.borderId).id);
+    setBangla(d.bangla);
+    setThemeColor(d.themeColor);
+    setCustomPalette(d.customPalette);
+    setShowDate(d.showDate);
+    setShowSignature(d.showSignature);
+    if (coverTypes.some((x) => x.value === d.coverType)) {
+      setData((prev) => ({ ...prev, coverType: d.coverType }));
+    }
+    pushRecent(d.templateId);
+    setGalleryOpen(false);
+    setMessage(`তোমার design "${d.name}" বসে গেছে ✅`);
+  };
+
+  const pushRecent = (id: string) => {
+    setRecentIds((prev) => {
+      const next = [id, ...prev.filter((x) => x !== id)].slice(0, 10);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {
+        // storage বন্ধ থাকলে চুপচাপ বাদ
+      }
+      return next;
+    });
+  };
 
   const printCover = () => {
+    autoSaveMyTemplate();
+    pushRecent(templateId);
     window.print();
   };
 
 
   const shareDesignLink = async () => {
+    autoSaveMyTemplate();
+    pushRecent(templateId);
     const params = new URLSearchParams({
       t: templateId,
       b: borderId,
       bn: bangla ? "1" : "0",
       type: data.coverType,
+      ...(themeColor ? { c: themeColor.replace("#", "") } : {}),
+      ...(customPalette
+        ? {
+            p: (["primary", "accent", "soft", "ink"] as const)
+              .map((slot) => {
+                const v = customPalette[slot];
+                return v && /^#[0-9a-fA-F]{6}$/.test(v)
+                  ? v.replace("#", "")
+                  : "";
+              })
+              .join("-"),
+          }
+        : {}),
     });
     const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     try {
@@ -375,6 +527,25 @@ export default function Home() {
       setTemplateId(sharedTemplate);
       setBorderId(borderById(params.get("b")).id);
       setBangla(params.get("bn") === "1");
+      const sharedColor = params.get("c");
+      setThemeColor(
+        sharedColor && /^[0-9a-fA-F]{6}$/.test(sharedColor)
+          ? `#${sharedColor}`
+          : null,
+      );
+
+      const sharedPalette = params.get("p");
+      if (sharedPalette) {
+        const parts = sharedPalette.split("-");
+        const slots = ["primary", "accent", "soft", "ink"] as const;
+        const next: Partial<Palette> = {};
+        slots.forEach((slot, i) => {
+          if (parts[i] && /^[0-9a-fA-F]{6}$/.test(parts[i])) {
+            next[slot] = `#${parts[i]}`;
+          }
+        });
+        setCustomPalette(Object.keys(next).length ? next : null);
+      }
       const sharedType = params.get("type");
       if (sharedType && coverTypes.some((x) => x.value === sharedType)) {
         setData((d) => ({ ...d, coverType: sharedType }));
@@ -789,6 +960,181 @@ export default function Home() {
                 ))}
               </div>
 
+              <div className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-800">
+                    Theme Color
+                  </span>
+                  {themeColor && (
+                    <button
+                      onClick={() => setThemeColor(null)}
+                      className="text-xs font-bold text-emerald-800 underline"
+                    >
+                      আসল রঙে ফিরে যাও
+                    </button>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  রঙ বেছে নিলে এই template-এর পুরো রঙ বদলে যাবে।
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                  {themeColors.map((c) => (
+                    <button
+                      key={c.hex}
+                      title={c.name}
+                      aria-label={c.name}
+                      onClick={() => setThemeColor(c.hex)}
+                      style={{ background: c.hex }}
+                      className={`h-9 w-9 rounded-full border-2 transition ${
+                        themeColor === c.hex
+                          ? "scale-110 border-slate-800"
+                          : "border-white shadow hover:scale-105"
+                      }`}
+                    />
+                  ))}
+                  <label
+                    title="নিজের পছন্দের রঙ"
+                    className="relative flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-slate-300 text-base font-bold text-slate-500"
+                  >
+                    +
+                    <input
+                      type="color"
+                      value={themeColor ?? "#047857"}
+                      onChange={(e) => setThemeColor(e.target.value)}
+                      className="absolute inset-0 cursor-pointer opacity-0"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setColorEdit((v) => !v)}
+                aria-pressed={colorEdit}
+                className={`mt-4 w-full rounded-xl border-2 px-4 py-3 text-sm font-bold transition ${
+                  colorEdit
+                    ? "border-emerald-700 bg-emerald-50 text-emerald-900"
+                    : "border-slate-200 bg-white text-slate-800 hover:border-emerald-300"
+                }`}
+              >
+                🎨 অংশ ধরে ধরে রঙ বদলাও {colorEdit ? "(চালু আছে)" : ""}
+              </button>
+
+              {colorEdit && (
+                <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3">
+                  <p className="text-xs font-semibold text-slate-600">
+                    Cover-এর অংশে click করো, অথবা নিচ থেকে অংশ বেছে রঙ দাও:
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {(
+                      [
+                        ["primary", "মূল রঙ / শিরোনাম"],
+                        ["accent", "হালকা রঙ / Border"],
+                        ["soft", "Card / Background"],
+                        ["ink", "লেখার রঙ"],
+                      ] as [keyof Palette, string][]
+                    ).map(([slot, label]) => (
+                      <button
+                        key={slot}
+                        onClick={() => setActiveSlot(slot)}
+                        className={`flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition ${
+                          activeSlot === slot
+                            ? "border-emerald-700 bg-white text-emerald-900"
+                            : "border-slate-200 bg-white text-slate-600"
+                        }`}
+                      >
+                        <span
+                          style={{
+                            background:
+                              customPalette?.[slot] ?? themedPalette[slot],
+                          }}
+                          className="h-4 w-4 rounded-full border border-slate-300"
+                        />
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                    {themeColors.map((c) => (
+                      <button
+                        key={c.hex}
+                        title={c.name}
+                        aria-label={c.name}
+                        onClick={() =>
+                          setCustomPalette((p) => ({
+                            ...(p ?? {}),
+                            [activeSlot]: c.hex,
+                          }))
+                        }
+                        style={{ background: c.hex }}
+                        className="h-9 w-9 rounded-full border-2 border-white shadow transition hover:scale-105"
+                      />
+                    ))}
+                    <label
+                      title="নিজের পছন্দের রঙ"
+                      className="relative flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-slate-300 bg-white text-base font-bold text-slate-500"
+                    >
+                      +
+                      <input
+                        type="color"
+                        onChange={(e) =>
+                          setCustomPalette((p) => ({
+                            ...(p ?? {}),
+                            [activeSlot]: e.target.value,
+                          }))
+                        }
+                        className="absolute inset-0 cursor-pointer opacity-0"
+                      />
+                    </label>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      onMouseDown={() => setShowBefore(true)}
+                      onMouseUp={() => setShowBefore(false)}
+                      onMouseLeave={() => setShowBefore(false)}
+                      onTouchStart={() => setShowBefore(true)}
+                      onTouchEnd={() => setShowBefore(false)}
+                      className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800"
+                    >
+                      👁 চেপে ধরে Before দেখো
+                    </button>
+                    {(customPalette || themeColor) && (
+                      <button
+                        onClick={() => {
+                          setCustomPalette(null);
+                          setThemeColor(null);
+                        }}
+                        className="rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-700"
+                      >
+                        সব রঙ আসল অবস্থায় ফেরাও
+                      </button>
+                    )}
+                  </div>
+                  {showBefore && (
+                    <p className="mt-2 text-xs font-bold text-emerald-800">
+                      এটা Before (আসল রঙ) — ছেড়ে দিলে After দেখবে
+                    </p>
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-emerald-200 pt-3">
+                    <input
+                      value={myName}
+                      onChange={(e) => setMyName(e.target.value)}
+                      placeholder="Design-এর নাম দাও (যেমন: আমার গোলাপি)"
+                      className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                    />
+                    <button
+                      onClick={saveMyTemplate}
+                      className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800"
+                    >
+                      💾 আমার Template-এ save করো
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    Download বা share করলেও রঙ বদলানো design নিজে থেকে আমার
+                    Template-এ যোগ হয়ে থাকবে।
+                  </p>
+                </div>
+              )}
+
               <div className="mt-4 space-y-2.5">
                 {[
                   {
@@ -866,9 +1212,35 @@ export default function Home() {
             </p>
             <div
               ref={previewRef}
-              className="preview-wrap w-full overflow-hidden"
+              className="preview-wrap relative w-full overflow-hidden"
               style={{ height: 1123 * scale }}
             >
+              {colorEdit && (
+                <div className="no-print absolute inset-0 z-10">
+                  {(
+                    [
+                      ["primary", "মূল রঙ", "0%", "30%"],
+                      ["accent", "হালকা রঙ / Border", "30%", "28%"],
+                      ["soft", "Card / Background", "58%", "42%"],
+                    ] as [keyof Palette, string, string, string][]
+                  ).map(([slot, label, top, height]) => (
+                    <button
+                      key={slot}
+                      onClick={() => setActiveSlot(slot)}
+                      style={{ top, height }}
+                      className={`absolute left-0 w-full border-2 border-dashed transition ${
+                        activeSlot === slot
+                          ? "border-emerald-600 bg-emerald-500/10"
+                          : "border-transparent hover:border-emerald-400 hover:bg-emerald-500/5"
+                      }`}
+                    >
+                      <span className="absolute left-2 top-2 rounded-full bg-emerald-700 px-2.5 py-1 text-[11px] font-bold text-white shadow">
+                        {label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div
                 className="cover-scale origin-top-left"
                 style={{ transform: `scale(${scale})` }}
@@ -1072,6 +1444,94 @@ export default function Home() {
               </p>
             </div>
             <div className="overflow-y-auto p-5">
+              {myTemplates.length > 0 && !gallerySearch.trim() && (
+                <div className="mb-6">
+                  <h3 className="mb-3 text-sm font-bold text-emerald-900">
+                    ⭐ আমার Template ({myTemplates.length}টা)
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                    {myTemplates.map((d) => {
+                      const base = templateById(d.templateId);
+                      const tpl: TemplateDef = {
+                        ...base,
+                        palette: {
+                          ...(d.themeColor
+                            ? paletteFromColor(d.themeColor)
+                            : base.palette),
+                          ...(d.customPalette ?? {}),
+                        },
+                      };
+                      return (
+                        <div
+                          key={d.id}
+                          className="relative rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-2.5"
+                        >
+                          <button
+                            onClick={() => applyMyTemplate(d)}
+                            className="block w-full text-left"
+                          >
+                            <TemplateThumb tpl={tpl} />
+                            <span className="mt-2 block text-[13px] font-bold leading-tight">
+                              {d.name}
+                            </span>
+                            <span className="block text-[11px] text-slate-500">
+                              {base.name} থেকে বানানো
+                            </span>
+                          </button>
+                          <button
+                            onClick={() =>
+                              persistMyTemplates(
+                                myTemplates.filter((x) => x.id !== d.id),
+                              )
+                            }
+                            aria-label="মুছে ফেলো"
+                            className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-xs font-bold text-red-600 shadow"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              {recentIds.length > 0 && !gallerySearch.trim() && (
+                <div className="mb-6">
+                  <h3 className="mb-3 text-sm font-bold text-emerald-900">
+                    🕘 Recent — শেষবার ব্যবহার করা
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                    {recentIds.map((id) => {
+                      const tpl = templateById(id);
+                      return (
+                        <button
+                          key={id}
+                          onClick={() => {
+                            setTemplateId(tpl.id);
+                            pushRecent(tpl.id);
+                            setGalleryOpen(false);
+                            setMessage(`${tpl.name} template বসে গেছে ✅`);
+                          }}
+                          className={`rounded-2xl border-2 p-2.5 text-left transition ${
+                            templateId === tpl.id
+                              ? "border-emerald-700 bg-emerald-50"
+                              : "border-slate-200 bg-white hover:border-emerald-300"
+                          }`}
+                        >
+                          <TemplateThumb tpl={tpl} />
+                          <span className="mt-2 block text-[13px] font-bold leading-tight">
+                            {tpl.name}
+                            {templateId === tpl.id ? " ✓" : ""}
+                          </span>
+                          <span className="block text-[11px] text-slate-500">
+                            {tpl.hint}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
               {filteredTemplates.length === 0 ? (
                 <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
                   এই নামে কোনো template নেই। নামটা ঠিক করে আবার লিখো।
@@ -1083,6 +1543,7 @@ export default function Home() {
                       key={tpl.id}
                       onClick={() => {
                         setTemplateId(tpl.id);
+                        pushRecent(tpl.id);
                         setGalleryOpen(false);
                         setMessage(`${tpl.name} template বসে গেছে ✅`);
                       }}
